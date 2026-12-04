@@ -1,0 +1,268 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""組出要上線的靜態網站。
+
+1. 複製 site/（afallo2.com 原站的靜態複本，已套用修改）到 _site/
+2. 把 content/reports/weekly、content/reports/scan 的 Markdown 報告，
+   套上原站版型（取自 site/zh_tw/insights-and-news/），產生：
+     /zh_tw/reports/            市場情報總覽
+     /zh_tw/reports/weekly/     市場週報列表與各期
+     /zh_tw/reports/scan/       碳市場掃描列表與各期
+3. 在所有中文頁的主選單「聯繫我們」前面加上「市場情報」。
+
+用法：python tools/build_site.py   （在倉庫根目錄執行；需要 pip install markdown）
+"""
+import html
+import re
+import shutil
+from pathlib import Path
+
+import markdown
+
+ROOT = Path(__file__).resolve().parent.parent
+SITE = ROOT / "site"
+OUT = ROOT / "_site"
+CONTENT = ROOT / "content" / "reports"
+TEMPLATE = SITE / "zh_tw" / "insights-and-news" / "index.html"
+BRAND = "奧森氧國際"
+KINDS = {"weekly": "市場週報", "scan": "碳市場掃描"}
+
+CSS = """
+<style id="allo2-reports">
+.allo2-reports{max-width:900px;margin:0 auto;padding:48px 20px 80px;font-size:17px;line-height:1.85;color:#333}
+.allo2-reports h1{font-size:32px;line-height:1.4;margin:0 0 8px}
+.allo2-reports h2{font-size:24px;margin:40px 0 12px}
+.allo2-reports h3{font-size:20px;margin:28px 0 10px}
+.allo2-reports .meta{color:#777;font-size:15px;margin-bottom:32px}
+.allo2-reports table{border-collapse:collapse;width:100%;margin:16px 0;font-size:15px;display:block;overflow-x:auto}
+.allo2-reports th,.allo2-reports td{border:1px solid #ddd;padding:8px 10px;vertical-align:top}
+.allo2-reports th{background:#f4f7f5}
+.allo2-reports ul.list{list-style:none;padding:0}
+.allo2-reports ul.list li{border-bottom:1px solid #eee;padding:18px 0}
+.allo2-reports ul.list a{font-size:19px;font-weight:600}
+.allo2-reports .summary{color:#555;margin-top:4px}
+.allo2-reports .tabs a{margin-right:20px;font-weight:600}
+.allo2-reports a{word-break:break-word}
+</style>
+"""
+
+
+def split_fm(md):
+    m = re.match(r"^---\n(.*?)\n---\n?(.*)$", md.replace("\r\n", "\n"), re.S)
+    if not m:
+        return {}, md
+    fm = {}
+    for line in m.group(1).splitlines():
+        k, _, v = line.partition(":")
+        fm[k.strip()] = v.strip().strip('"').replace('\\"', '"')
+    return fm, m.group(2)
+
+
+def load(kind):
+    items = []
+    d = CONTENT / kind
+    if not d.is_dir():
+        return items
+    for f in sorted(d.glob("*/index.md")):
+        fm, body = split_fm(f.read_text(encoding="utf-8"))
+        items.append({"slug": f.parent.name, "dir": f.parent, "title": fm.get("title", f.parent.name),
+                      "date": fm.get("date", f.parent.name), "summary": fm.get("summary", ""), "body": body})
+    return sorted(items, key=lambda x: x["date"], reverse=True)
+
+
+def page(template, title, inner):
+    t = re.sub(r"<title>.*?</title>", f"<title>{html.escape(title)}｜{BRAND}</title>", template, count=1, flags=re.S)
+    t = re.sub(r'(<meta[^>]+(?:og:title|twitter:title)[^>]+content=")[^"]*', lambda m: m.group(1) + html.escape(title), t)
+    t = re.sub(r'<link rel="canonical"[^>]*>', "", t)
+    t = t.replace("</head>", CSS + "</head>", 1)
+    t = re.sub(r'(<main id="main"[^>]*>).*?(</main>)', lambda m: m.group(1) + f'<div class="allo2-reports">{inner}</div>' + m.group(2), t, count=1, flags=re.S)
+    return t
+
+
+def write(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+def tabs():
+    return '<p class="tabs">' + "".join(f'<a href="/zh_tw/reports/{k}/">{v}</a>' for k, v in KINDS.items()) + "</p>"
+
+
+def add_menu(text):
+    """在中文主選單「聯繫我們」前加「市場情報」（桌機、平板、手機三組選單都加）。"""
+    item = ('<li class="e-n-menu-item"><div class="e-n-menu-title elementor-animation-float">'
+            '<a class="e-n-menu-title-container e-focus e-link" href="/zh_tw/reports/">'
+            '<span class="e-n-menu-title-text">市場情報</span></a></div></li>')
+    pat = re.compile(r'(<li class="e-n-menu-item">(?:(?!</li>).)*?href="/zh_tw/contact-us/")', re.S)
+    text = pat.sub(lambda m: item + m.group(1), text)
+    # 舊式選單（頁尾、行動選單）
+    pat2 = re.compile(r'(<li id="menu-item-\d+"[^>]*><a href="/zh_tw/contact-us/">)')
+    text = pat2.sub(lambda m: '<li class="menu-item"><a href="/zh_tw/reports/">市場情報</a></li>' + m.group(1), text)
+    return text
+
+
+SEARCH_JS = """
+<script id="allo2-search">
+(function(){
+  var zh = location.pathname.indexOf('/zh_tw/') === 0;
+  var base = zh ? '/zh_tw/search/' : '/search/';
+  var s = new URLSearchParams(location.search).get('s');
+  if (s !== null && location.pathname.indexOf('/search/') < 0) { location.replace(base + '?q=' + encodeURIComponent(s)); return; }
+  document.addEventListener('submit', function(e){
+    var f = e.target;
+    if (f.getAttribute('role') === 'search' || f.querySelector('input[name="s"]')) {
+      e.preventDefault();
+      var q = (f.querySelector('input[name="s"]') || {}).value || '';
+      location.href = base + '?q=' + encodeURIComponent(q.trim());
+    }
+  }, true);
+  var box = document.getElementById('allo2-search-results');
+  if (!box) return;
+  var q = (new URLSearchParams(location.search).get('q') || '').trim();
+  var input = document.getElementById('allo2-search-q'); if (input) input.value = q;
+  if (!q) { box.innerHTML = '<p>' + (zh ? '請輸入關鍵字。' : 'Please enter a keyword.') + '</p>'; return; }
+  fetch('/search-index.json').then(function(r){ return r.json(); }).then(function(idx){
+    var terms = q.toLowerCase().split(/\\s+/).filter(Boolean);
+    var hits = idx.filter(function(p){ return (p.u.indexOf('/zh_tw/') === 0) === zh; }).map(function(p){
+      var hay = (p.t + ' ' + p.x).toLowerCase(), score = 0;
+      for (var i = 0; i < terms.length; i++) { var n = hay.split(terms[i]).length - 1; if (!n) return null; score += n + (p.t.toLowerCase().indexOf(terms[i]) >= 0 ? 20 : 0); }
+      var at = hay.indexOf(terms[0]); var snip = p.x.substr(Math.max(0, at - 40), 160);
+      return {p: p, score: score, snip: snip};
+    }).filter(Boolean).sort(function(a, b){ return b.score - a.score; });
+    var esc = function(s){ return s.replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+    box.innerHTML = '<p class="meta">' + (zh ? '找到 ' + hits.length + ' 筆' : hits.length + ' result(s)') + '</p><ul class="list">' +
+      hits.map(function(h){ return '<li><a href="' + h.p.u + '">' + esc(h.p.t) + '</a><div class="summary">…' + esc(h.snip) + '…</div></li>'; }).join('') + '</ul>';
+  });
+})();
+</script>
+"""
+
+
+# 聯絡／訂閱表單：靜態站沒有後台，改成開啟訪客自己的郵件程式寄到公司信箱
+# （2026-12-04 wilson 決定用寄信方式、不用第三方表單服務）。
+# 信箱拆開組字，避免被爬蟲直接抓去寄垃圾信。
+FORM_JS = """
+<script id="allo2-forms">
+(function(){
+  var to = ['tcwang', 'afallo2.com'].join('@');
+  var zh = location.pathname.indexOf('/zh_tw/') === 0;
+  document.addEventListener('submit', function(e){
+    var f = e.target;
+    if (!f.classList || !f.classList.contains('elementor-form') || f.querySelector('input[name="s"]')) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (f.reportValidity && !f.reportValidity()) return;
+    var lines = [], trap = false;
+    f.querySelectorAll('input, textarea, select').forEach(function(el){
+      if (!el.name || el.name.indexOf('form_fields') !== 0) return;
+      if (el.style.display === 'none') { if (el.value) trap = true; return; }  // 防機器人欄位
+      if ((el.type === 'checkbox' || el.type === 'radio') && !el.checked) return;
+      var lab = f.querySelector('label[for="' + el.id + '"]');
+      var name = ((lab && lab.textContent) || el.placeholder || el.name).trim();
+      if (el.value.trim()) lines.push(name + '：' + el.value.trim());
+    });
+    if (trap) return;
+    var news = /newsletter/i.test(f.getAttribute('name') || '');
+    var subject = news ? (zh ? '網站訂閱電子報' : 'Newsletter subscription (website)')
+                       : (zh ? '網站聯絡表單' : 'Contact form (website)');
+    location.href = 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines.join('\\n'));
+    var msg = document.createElement('div');
+    msg.style.cssText = 'margin-top:12px;padding:10px 14px;background:#eef6f1;color:#1d5c3f;border-radius:6px;font-size:15px';
+    msg.textContent = zh ? '已開啟您的郵件程式，請按「傳送」完成寄出。若沒有反應，請直接來信 ' + to
+                         : 'Your email app has opened. Please press Send to finish. If nothing happened, email us at ' + to;
+    var old = f.querySelector('.allo2-form-msg'); if (old) old.remove();
+    msg.className = 'allo2-form-msg'; f.appendChild(msg);
+  }, true);
+})();
+</script>
+"""
+
+
+def page_text(t):
+    m = re.search(r'<main id="main"[^>]*>(.*?)</main>', t, re.S)
+    body = m.group(1) if m else t
+    body = re.sub(r"<(script|style|form|nav)[^>]*>.*?</\1>", " ", body, flags=re.S)
+    body = html.unescape(re.sub(r"<[^>]+>", " ", body))
+    return re.sub(r"\s+", " ", body).strip()
+
+
+def build_search(template_zh, template_en):
+    import json
+    idx, seen = [], set()
+    for f in sorted(OUT.rglob("index.html"), key=lambda p: len(p.parts)):
+        rel = f.relative_to(OUT).as_posix()
+        if rel.startswith(("wp-", "search/", "zh_tw/search/", "author/", "zh_tw/author/")) or "/page/" in rel:
+            continue
+        t = f.read_text(encoding="utf-8")
+        tm = re.search(r"<title>(.*?)</title>", t, re.S)
+        title = html.unescape(tm.group(1)).strip() if tm else rel
+        text = page_text(t)[:4000]
+        if (title, text[:500]) in seen:  # 同一頁有兩個網址時只留一筆
+            continue
+        seen.add((title, text[:500]))
+        idx.append({"u": "/" + rel[: -len("index.html")], "t": title, "x": text})
+    (OUT / "search-index.json").write_text(json.dumps(idx, ensure_ascii=False), encoding="utf-8")
+    form = ('<form action="{a}" method="get" style="margin:0 0 24px"><input id="allo2-search-q" name="q" '
+            'style="padding:8px 12px;width:70%;max-width:420px;border:1px solid #ccc"> '
+            '<button type="submit" style="padding:8px 18px">{b}</button></form>')
+    zh = page(template_zh, "搜尋", "<h1>搜尋</h1>" + form.format(a="/zh_tw/search/", b="搜尋") + '<div id="allo2-search-results"></div>')
+    en = page(template_en, "Search", "<h1>Search</h1>" + form.format(a="/search/", b="Search") + '<div id="allo2-search-results"></div>')
+    en = en.replace(f"｜{BRAND}</title>", " - All O2</title>")
+    write(OUT / "zh_tw" / "search" / "index.html", zh)
+    write(OUT / "search" / "index.html", en)
+    return len(idx)
+
+
+def main():
+    if OUT.exists():  # 只清內容、保留資料夾本身（預覽伺服器可能正開著它）
+        for p in OUT.iterdir():
+            shutil.rmtree(p) if p.is_dir() else p.unlink()
+    shutil.copytree(SITE, OUT, dirs_exist_ok=True)
+    template = TEMPLATE.read_text(encoding="utf-8")
+    md = markdown.Markdown(extensions=["tables", "fenced_code", "sane_lists"])
+
+    hub = ["<h1>市場情報</h1>", '<p class="meta">碳市場與國際法規的公開資訊整理，每週更新。</p>']
+    for kind, label in KINDS.items():
+        items = load(kind)
+        lis = []
+        for it in items:
+            md.reset()
+            body = md.convert(it["body"])
+            url = f"/zh_tw/reports/{kind}/{it['slug']}/"
+            # 附件（例如 .docx）一起複製
+            for extra in it["dir"].iterdir():
+                if extra.name != "index.md" and extra.is_file():
+                    dst = OUT / url.strip("/") / extra.name
+                    dst.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy(extra, dst)
+            inner = (f'{tabs()}<h1>{html.escape(it["title"])}</h1><p class="meta">{label}｜{it["date"]}</p>{body}'
+                     f'<p><a href="/zh_tw/reports/{kind}/">← 回{label}列表</a></p>')
+            write(OUT / url.strip("/") / "index.html", page(template, it["title"], inner))
+            lis.append(f'<li><a href="{url}">{html.escape(it["title"])}</a><div class="meta">{it["date"]}</div>'
+                       f'<div class="summary">{html.escape(it["summary"])}</div></li>')
+        empty = "<p>尚無內容，敬請期待。</p>"
+        listing = f'{tabs()}<h1>{label}</h1><ul class="list">{"".join(lis) or empty}</ul>'
+        write(OUT / "zh_tw" / "reports" / kind / "index.html", page(template, label, listing))
+        hub.append(f'<h2><a href="/zh_tw/reports/{kind}/">{label}</a></h2>'
+                   f'<ul class="list">{"".join(lis[:3]) or empty}</ul>')
+    write(OUT / "zh_tw" / "reports" / "index.html", page(template, "市場情報", "".join(hub)))
+
+    n = 0
+    wpjson = re.compile(r'<link rel=["\'](?:alternate|https://api\.w\.org/|EditURI)["\'][^>]*(?:wp-json|xmlrpc|api\.w\.org)[^>]*>\s*')
+    for f in OUT.rglob("index.html"):
+        t = f.read_text(encoding="utf-8")
+        t2 = wpjson.sub("", t)  # 靜態站沒有 WordPress 後台介面，拿掉指向它的連結
+        if "zh_tw" in f.parts:
+            t2 = add_menu(t2)
+        if t2 != t:
+            f.write_text(t2, encoding="utf-8")
+            n += 1
+    k = build_search(template, (SITE / "category" / "insights" / "index.html").read_text(encoding="utf-8"))
+    for f in OUT.rglob("index.html"):
+        t = f.read_text(encoding="utf-8")
+        if 'id="allo2-search"' not in t and "</body>" in t:
+            f.write_text(t.replace("</body>", SEARCH_JS + FORM_JS + "</body>", 1), encoding="utf-8")
+    print(f"完成：選單更新 {n} 頁，搜尋索引 {k} 頁")
+
+
+if __name__ == "__main__":
+    main()
