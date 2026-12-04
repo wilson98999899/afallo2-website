@@ -226,6 +226,23 @@ TEAM_CSS = """<style id="allo2-team">
 </style>"""
 
 
+# 自動翻譯時公司名稱不翻（2026-12-04 wilson）：內文裡的 AllO2／ALLO2／奧森氧…包成 notranslate
+BRAND_RE = re.compile(r"(奧森氧(?:國際股份有限公司|國際|整合科技)?|All ?O2|ALLO2|AllO₂)")
+
+
+def protect_brand(text):
+    b = text.find("<body")
+    if b < 0:
+        return text
+    head, body = text[:b], text[b:]
+    parts = re.split(r"(<script\b.*?</script>|<style\b.*?</style>|<textarea\b.*?</textarea>|<[^>]+>)", body, flags=re.S)
+    for i in range(0, len(parts), 2):  # 偶數位置是標籤之間的文字
+        if parts[i].strip():
+            parts[i] = BRAND_RE.sub(r'<span class="notranslate">\1</span>', parts[i])
+    css = '<style id="allo2-brand">html.translated-ltr span.notranslate{margin:0 .25em}</style>'
+    return head.replace("</head>", css + "</head>", 1) + "".join(parts)
+
+
 # 關於頁「重要發展歷程」2024 年之後補上的項目（2026-12-04 wilson 提供）
 MILESTONES = {
     "zh": [("2025 年", "莫三比克專案進行可行性評估。"),
@@ -451,6 +468,7 @@ def main():
     for f in OUT.rglob("index.html"):
         t = f.read_text(encoding="utf-8")
         if 'id="allo2-search"' not in t and "</body>" in t:
+            t = protect_brand(t)
             f.write_text(t.replace("</body>", SEARCH_JS + FORM_JS + "</body>", 1), encoding="utf-8")
     print(f"完成：選單更新 {n} 頁，搜尋索引 {k} 頁")
 
