@@ -200,6 +200,66 @@ FORM_JS = """
 """
 
 
+def div_end(t, start):
+    """回傳從 start 開始的 <div ...> 對應的 </div> 結尾位置。"""
+    depth, i = 0, start
+    for m in re.compile(r"<div\b|</div>").finditer(t, start):
+        depth += 1 if m.group(0) == "<div" else -1
+        if depth == 0:
+            return m.end()
+    return -1
+
+
+def element(t, eid, start=0):
+    s = t.find(f'<div class="elementor-element elementor-element-{eid} ', start)
+    return (s, div_end(t, s)) if s >= 0 else (-1, -1)
+
+
+TEAM_CSS = """<style id="allo2-team">
+.allo2-team .elementor-flip-box__image img{width:100%;height:auto;aspect-ratio:380/252;object-fit:cover;object-position:center 25%}
+</style>"""
+
+
+def add_team(text, lang):
+    """關於頁：在「顧問」區塊（01b559d）後面複製一份，做成「團隊」區塊；成員來自 content/team.json。"""
+    import json
+    f = ROOT / "content" / "team.json"
+    s, e = element(text, "01b559d")
+    if not f.is_file() or s < 0 or 'id="allo2-team"' in text:
+        return text
+    team = json.loads(f.read_text(encoding="utf-8"))
+    block = text[s:e]
+    block = block.replace('e-con-boxed e-con e-parent"', 'e-con-boxed e-con e-parent allo2-team"', 1)
+    block = re.sub(r'(<h2 class="elementor-heading-title[^>]*>)[^<]*', lambda m: m.group(1) + html.escape(team["heading"][lang]), block, count=1)
+    for grid in ("8c80c0f", "9bbe52a"):
+        gs, ge = element(block, grid)
+        g = block[gs:ge]
+        first = re.search(r'<div class="elementor-element elementor-element-\w+ [^"]*elementor-widget-flip-box"', g)
+        cs = first.start(); ce = div_end(g, cs)
+        card = g[cs:ce]
+        cards = ""
+        for p in team["members"]:
+            c = re.sub(r"<img [^>]*>", f'<img loading="lazy" decoding="async" src="{html.escape(p["photo"])}" class="attachment-full size-full" alt="照片" />', card, count=1)
+            role, name = html.escape(p["role"]), html.escape(p["name"])
+            if grid == "8c80c0f":   # 桌機：標題與單位在同一個 description 裡
+                c = re.sub(r'(<div class="elementor-flip-box__layer__title">).*?(</div>).*?(</div>)',
+                           lambda m: f'{m.group(1)}\n<span style="color:#0c9180">{role}</span>   {name}\n{m.group(2)}{m.group(3)}', c, count=1, flags=re.S)
+            else:                   # 手機：標題、description 分開
+                c = re.sub(r'(<div class="elementor-flip-box__layer__title">).*?(</div>)',
+                           lambda m: f'{m.group(1)}<span style="color:#0c9180">{role}</span><br>{name}{m.group(2)}', c, count=1, flags=re.S)
+                c = re.sub(r'(__front.*?<div class="elementor-flip-box__layer__description">).*?(</div>)',
+                           lambda m: m.group(1) + m.group(2), c, count=1, flags=re.S)
+            c = re.sub(r'(__back.*?<div class="elementor-flip-box__layer__description">).*?(</div>)',
+                       lambda m: m.group(1) + html.escape(p["quote"]) + m.group(2), c, count=1, flags=re.S)
+            cards += c
+        # 換掉格線裡原本所有卡片
+        inner_start = g.find(">") + 1
+        g2 = g[:inner_start] + cards + "</div>"
+        block = block[:gs] + g2 + block[ge:]
+    text = text[:e] + block + text[e:]
+    return text.replace("</head>", TEAM_CSS + "</head>", 1)
+
+
 def page_text(t):
     m = re.search(r'<main id="main"[^>]*>(.*?)</main>', t, re.S)
     body = m.group(1) if m else t
@@ -303,6 +363,8 @@ def main():
     for f in OUT.rglob("index.html"):
         t = f.read_text(encoding="utf-8")
         t2 = wpjson.sub("", t)  # 靜態站沒有 WordPress 後台介面，拿掉指向它的連結
+        if f.parent.name == "home-2":  # 關於頁加回團隊區塊
+            t2 = add_team(t2, "zh" if "zh_tw" in f.parts else "en")
         if "zh_tw" in f.parts:
             t2 = add_menu(t2)
         else:

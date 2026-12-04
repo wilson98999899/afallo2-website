@@ -1,0 +1,57 @@
+{
+  "_說明": "關於頁「團隊」區塊，順序就是網頁上的順序。2026-12-04 依 wilson 指示有一位刪除、四位暫時隱藏（不列在這裡；原資料在 clouding-media-site 的 allo2-trial 分支 content/home-2）。",
+  "heading": {
+    "zh": "AllO2 團隊",
+    "en": "Our Team"
+  },
+  "members": [
+    {
+      "photo": "/wp-content/uploads/2026/03/Wilson.jpg",
+      "role": "COO",
+      "name": "Wilson Lin",
+      "quote": "Green investments, sustainable returns. Balancing environment and economy."
+    },
+    {
+      "photo": "/wp-content/uploads/2024/11/photo-12.jpg",
+      "role": "CMO",
+      "name": "Kuei Lo",
+      "quote": "A year of work for a centimeter ring growth."
+    },
+    {
+      "photo": "/wp-content/uploads/2026/01/Rachel-Fan-1.jpg",
+      "role": "Chief Audit Executive, CAE",
+      "name": "Rachel Fan",
+      "quote": "Audit is what turns carbon claims into verified truth."
+    },
+    {
+      "photo": "/wp-content/uploads/2026/06/danny2.png",
+      "role": "ASEAN Public Relations Manager",
+      "name": "Danny Lee",
+      "quote": "Safeguarding Earth through us now."
+    },
+    {
+      "photo": "/wp-content/uploads/2024/12/photo-11.jpg",
+      "role": "Office Manager",
+      "name": "Casey Wang",
+      "quote": "Green office, small steps matter. Integrating sustainability into daily life."
+    },
+    {
+      "photo": "/wp-content/uploads/2024/12/photo-15.jpg",
+      "role": "Geographic Information Analyst",
+      "name": "Gin Wang",
+      "quote": "Every leaf is Earth's breath."
+    },
+    {
+      "photo": "/wp-content/uploads/2024/12/photo-16.jpg",
+      "role": "Special Assistant to CEO",
+      "name": "Joseph Zhou",
+      "quote": "Unity in Action, Sustainability for ASEAN"
+    },
+    {
+      "photo": "/wp-content/uploads/2025/12/Kyaw-Soe-Htun.jpg",
+      "role": "Project Technician & Coordinator",
+      "name": "Kyaw Soe Htun",
+      "quote": "Planting mangrove makes me smile"
+    }
+  ]
+}
