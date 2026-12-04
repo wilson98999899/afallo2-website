@@ -42,7 +42,8 @@ CSS = """
 .allo2-reports ul.list a{font-size:19px;font-weight:600}
 .allo2-reports .summary{color:#555;margin-top:4px}
 .allo2-reports .tabs a{margin-right:20px;font-weight:600}
-.allo2-reports a{word-break:break-word}
+.allo2-reports a{word-break:break-word;color:#0b6fa8;text-decoration:underline}
+.allo2-reports li:target{background:#fff6d6}
 </style>
 """
 
@@ -96,7 +97,12 @@ def load_pages():
         fm, body = split_fm(f.read_text(encoding="utf-8"))
         out.append({"slug": f.parent.name, "title": fm.get("title", f.parent.name),
                     "menu": fm.get("menu") or fm.get("title", f.parent.name), "body": body,
-                    "submenu": fm.get("submenu", "")})
+                    "submenu": fm.get("submenu", ""), "en": None})
+        en = f.parent / "index.en.md"
+        if en.is_file():
+            efm, ebody = split_fm(en.read_text(encoding="utf-8"))
+            out[-1]["en"] = {"title": efm.get("title", f.parent.name),
+                             "menu": efm.get("menu") or efm.get("title", f.parent.name), "body": ebody}
     return out
 
 
@@ -295,6 +301,40 @@ def build_search(template_zh, template_en):
     return len(idx)
 
 
+def add_submenu_en(text):
+    """英文頁：有英文版的 submenu: services 頁面，放進 What We Do 下拉選單（含頁尾），排在 Our Project 前面。"""
+    sub = re.compile(r'<li class="elementor-icon-list-item[^"]*">\s*<a href="/what-we-do/#Our-Project">.*?</li>', re.S)
+    for pg in PAGES:
+        if pg["submenu"] == "services" and pg["en"]:
+            label = html.escape(pg["en"]["menu"])
+            text = sub.sub(lambda m: re.sub(r'href="[^"]*"', f'href="/{pg["slug"]}/"', re.sub(
+                r'(<span class="elementor-icon-list-text">)[^<]*', lambda s: s.group(1) + label, m.group(0)), count=1) + m.group(0), text)
+    return text
+
+
+CITE = re.compile(r"〔(\d+)〕")
+URL = re.compile(r'(?<!href=")(?<!">)(https?://[^\s<>"）)]+)')
+
+
+def link_sources(body):
+    """報告內文：網址變成可點的連結；〔1〕這類引註連到文末「資料來源」第 1 筆。"""
+    body = URL.sub(lambda m: f'<a href="{m.group(1)}" target="_blank" rel="noopener">{m.group(1)}</a>', body)
+    i = body.find("資料來源</h2>")
+    if i >= 0:
+        head, tail = body[:i], body[i:]
+        s = tail.find("<ol")
+        if s >= 0:
+            e = tail.find("</ol>", s)
+            n = [0]
+            def li(m):
+                n[0] += 1
+                return f'<li id="ref-{n[0]}"'
+            tail = tail[:s] + re.sub(r"<li(?=>)", li, tail[s:e]) + tail[e:]
+        head = CITE.sub(lambda m: f'<a href="#ref-{m.group(1)}">〔{m.group(1)}〕</a>', head)
+        body = head + tail
+    return body
+
+
 def add_footer(text, zh):
     """頁尾「Insights & News」和「聯繫我們／Contact Us」中間，加市場週報、碳市場掃描（沿用同一個標題樣式）。
     報告只有中文，英文頁的連結也指到中文報告。"""
@@ -332,7 +372,7 @@ def main():
         lis = []
         for it in items:
             md.reset()
-            body = md.convert(it["body"])
+            body = link_sources(md.convert(it["body"]))
             url = f"/zh_tw/reports/{kind}/{it['slug']}/"
             # 附件（例如 .docx）一起複製
             for extra in it["dir"].iterdir():
@@ -357,6 +397,14 @@ def main():
                  '<p style="margin-top:32px"><a href="/zh_tw/contact-us/" style="display:inline-block;padding:10px 28px;'
                  'border-radius:24px;background:#0b5ea8;color:#fff;font-weight:600">聯繫我們</a></p>')
         write(OUT / "zh_tw" / pg["slug"] / "index.html", page(template, pg["title"], inner))
+        if pg["en"]:
+            md.reset()
+            en_tpl = (SITE / "category" / "insights" / "index.html").read_text(encoding="utf-8")
+            inner = (f'<h1>{html.escape(pg["en"]["title"])}</h1>{md.convert(pg["en"]["body"])}'
+                     '<p style="margin-top:32px"><a href="/contact-us/" style="display:inline-block;padding:10px 28px;'
+                     'border-radius:24px;background:#0b5ea8;color:#fff;font-weight:600">Contact Us</a></p>')
+            en = page(en_tpl, pg["en"]["title"], inner).replace(f"｜{BRAND}</title>", " - All O2</title>")
+            write(OUT / pg["slug"] / "index.html", en)
 
     n = 0
     wpjson = re.compile(r'<link rel=["\'](?:alternate|https://api\.w\.org/|EditURI)["\'][^>]*(?:wp-json|xmlrpc|api\.w\.org)[^>]*>\s*')
@@ -368,7 +416,7 @@ def main():
         if "zh_tw" in f.parts:
             t2 = add_menu(t2)
         else:
-            t2 = add_footer(t2, zh=False)
+            t2 = add_footer(add_submenu_en(t2), zh=False)
         if t2 != t:
             f.write_text(t2, encoding="utf-8")
             n += 1
