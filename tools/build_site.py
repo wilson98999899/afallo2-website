@@ -415,6 +415,9 @@ def main():
             t2 = add_team(t2, "zh" if "zh_tw" in f.parts else "en")
         if "zh_tw" in f.parts:
             t2 = add_menu(t2)
+            # 自動翻譯（GTranslate）：原站在中文頁也把原文設成英文，Google 因此不翻中文內容。中文頁改成以繁中為原文。
+            t2 = t2.replace('{"default_language":"en","languages":["zh-CN","en",',
+                            '{"default_language":"zh-TW","languages":["zh-TW","zh-CN","en",')
         else:
             t2 = add_footer(add_submenu_en(t2), zh=False)
         if t2 != t:
