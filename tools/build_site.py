@@ -95,7 +95,8 @@ def load_pages():
     for f in sorted(d.glob("*/index.md")) if d.is_dir() else []:
         fm, body = split_fm(f.read_text(encoding="utf-8"))
         out.append({"slug": f.parent.name, "title": fm.get("title", f.parent.name),
-                    "menu": fm.get("menu") or fm.get("title", f.parent.name), "body": body})
+                    "menu": fm.get("menu") or fm.get("title", f.parent.name), "body": body,
+                    "submenu": fm.get("submenu", "")})
     return out
 
 
@@ -104,7 +105,13 @@ PAGES = load_pages()
 
 def add_menu(text):
     """在中文主選單「聯繫我們」前加自訂介紹頁與「市場情報」（桌機、平板、手機三組選單都加）。"""
-    links = [(f"/zh_tw/{pg['slug']}/", pg["menu"]) for pg in PAGES] + [("/zh_tw/reports/", "市場情報")]
+    links = [(f"/zh_tw/{pg['slug']}/", pg["menu"]) for pg in PAGES if not pg["submenu"]] + [("/zh_tw/reports/", "市場情報")]
+    # submenu: services 的頁面放進「服務與專案」下拉選單（含頁尾同一組清單），排在「我們的碳權專案」前面
+    sub = re.compile(r'<li class="elementor-icon-list-item[^"]*">\s*<a href="/zh_tw/what-we-do/#Our-Project">.*?</li>', re.S)
+    for pg in PAGES:
+        if pg["submenu"] == "services":
+            text = sub.sub(lambda m: re.sub(r'href="[^"]*"', f'href="/zh_tw/{pg["slug"]}/"', re.sub(
+                r'(<span class="elementor-icon-list-text">)[^<]*', lambda s: s.group(1) + html.escape(pg["menu"]), m.group(0)), count=1) + m.group(0), text)
     item = "".join('<li class="e-n-menu-item"><div class="e-n-menu-title elementor-animation-float">'
                    f'<a class="e-n-menu-title-container e-focus e-link" href="{h}">'
                    f'<span class="e-n-menu-title-text">{html.escape(l)}</span></a></div></li>' for h, l in links)

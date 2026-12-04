@@ -1,6 +1,7 @@
 ---
 title: 熱點風險評估報告
 menu: 熱點風險評估
+submenu: services
 summary: 用地理位置找出廠區、供應鏈與綠電場址的自然相關風險熱點。
 ---
 
