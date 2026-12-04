@@ -98,16 +98,7 @@ def add_menu(text):
     # 舊式選單（頁尾、行動選單）
     pat2 = re.compile(r'(<li id="menu-item-\d+"[^>]*><a href="/zh_tw/contact-us/">)')
     text = pat2.sub(lambda m: '<li class="menu-item"><a href="/zh_tw/reports/">市場情報</a></li>' + m.group(1), text)
-    # 頁尾「Insights & News」和「聯繫我們」中間，加「市場週報」「碳市場掃描」（沿用同一個標題樣式）
-    foot = re.compile(r'(<div class="elementor-element elementor-element-87e9b2d .*?</h2>\s*</div>\s*</div>)', re.S)
-    def extra(m):
-        block = m.group(1)
-        out = ""
-        for href, label in (("/zh_tw/reports/weekly/", "市場週報"), ("/zh_tw/reports/scan/", "碳市場掃描")):
-            out += re.sub(r'<a href="/zh_tw/contact-us/">.*?</a>', f'<a href="{href}">{label}</a>', block, count=1, flags=re.S)
-        return out + block
-    text = foot.sub(extra, text, count=1)
-    return text
+    return add_footer(text, zh=True)
 
 
 SEARCH_JS = """
@@ -221,11 +212,34 @@ def build_search(template_zh, template_en):
     return len(idx)
 
 
+def add_footer(text, zh):
+    """頁尾「Insights & News」和「聯繫我們／Contact Us」中間，加市場週報、碳市場掃描（沿用同一個標題樣式）。
+    報告只有中文，英文頁的連結也指到中文報告。"""
+    foot = re.compile(r'(<div class="elementor-element elementor-element-87e9b2d .*?</h2>\s*</div>\s*</div>)', re.S)
+    links = ((("/zh_tw/reports/weekly/", "市場週報"), ("/zh_tw/reports/scan/", "碳市場掃描")) if zh else
+             (("/zh_tw/reports/weekly/", "Weekly Market Report"), ("/zh_tw/reports/scan/", "Carbon Market Scan")))
+
+    def extra(m):
+        block = m.group(1)
+        out = ""
+        for href, label in links:
+            out += re.sub(r'<a href="[^"]*contact-us/">.*?</a>', f'<a href="{href}">{label}</a>', block, count=1, flags=re.S)
+        return out + block
+    return foot.sub(extra, text, count=1)
+
+
 def main():
     if OUT.exists():  # 只清內容、保留資料夾本身（預覽伺服器可能正開著它）
         for p in OUT.iterdir():
-            shutil.rmtree(p) if p.is_dir() else p.unlink()
-    shutil.copytree(SITE, OUT, dirs_exist_ok=True)
+            shutil.rmtree(p, ignore_errors=True) if p.is_dir() else p.unlink(missing_ok=True)
+
+    def copy(src, dst):
+        try:
+            shutil.copy2(src, dst)
+        except PermissionError:  # 本機預覽正在播放的影片等被鎖住的檔案：內容沒變就略過
+            if Path(dst).stat().st_size != Path(src).stat().st_size:
+                raise
+    shutil.copytree(SITE, OUT, dirs_exist_ok=True, copy_function=copy)
     template = TEMPLATE.read_text(encoding="utf-8")
     md = markdown.Markdown(extensions=["tables", "fenced_code", "sane_lists"])
 
@@ -262,6 +276,8 @@ def main():
         t2 = wpjson.sub("", t)  # 靜態站沒有 WordPress 後台介面，拿掉指向它的連結
         if "zh_tw" in f.parts:
             t2 = add_menu(t2)
+        else:
+            t2 = add_footer(t2, zh=False)
         if t2 != t:
             f.write_text(t2, encoding="utf-8")
             n += 1
