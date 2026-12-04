@@ -131,7 +131,7 @@ def summarize(body, n=80):
 
 def git(*args, check=True):
     return subprocess.run(["git", *args], cwd=ROOT, check=check,
-                          capture_output=True, text=True)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace")
 
 
 def main():
