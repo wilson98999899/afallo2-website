@@ -28,7 +28,7 @@ summary: "1. Gold Standard 發現其登錄系統與 Assurance Platform 上公開
 
 ### 2.1 CORSIA 第一階段：交易焦點轉向航空公司標案
 
-依專業媒體 Quantum Commodity Intelligence 的標題與導言（僅標題，內文未讀）：
+依專業媒體 Quantum Commodity Intelligence 公開可見的標題與導言（付費內文未讀）：
 
 - 11 月 25 日：一家亞洲航空公司發出 CORSIA 適格額度採購標案，要求在 1 月 31 日前交割。報導稱這是迄今量最大的標案之一，但可見部分未載明數量、年份與適格條件。〔17〕
 - 11 月 27 日：CORSIA 第一階段適格額度的現貨價格近日幾乎沒有變動，市場焦點轉向標案。可見部分沒有價格數字。〔18〕
