@@ -98,6 +98,15 @@ def add_menu(text):
     # 舊式選單（頁尾、行動選單）
     pat2 = re.compile(r'(<li id="menu-item-\d+"[^>]*><a href="/zh_tw/contact-us/">)')
     text = pat2.sub(lambda m: '<li class="menu-item"><a href="/zh_tw/reports/">市場情報</a></li>' + m.group(1), text)
+    # 頁尾「Insights & News」和「聯繫我們」中間，加「市場週報」「碳市場掃描」（沿用同一個標題樣式）
+    foot = re.compile(r'(<div class="elementor-element elementor-element-87e9b2d .*?</h2>\s*</div>\s*</div>)', re.S)
+    def extra(m):
+        block = m.group(1)
+        out = ""
+        for href, label in (("/zh_tw/reports/weekly/", "市場週報"), ("/zh_tw/reports/scan/", "碳市場掃描")):
+            out += re.sub(r'<a href="/zh_tw/contact-us/">.*?</a>', f'<a href="{href}">{label}</a>', block, count=1, flags=re.S)
+        return out + block
+    text = foot.sub(extra, text, count=1)
     return text
 
 
