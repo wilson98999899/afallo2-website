@@ -88,16 +88,32 @@ def tabs():
     return '<p class="tabs">' + "".join(f'<a href="/zh_tw/reports/{k}/">{v}</a>' for k, v in KINDS.items()) + "</p>"
 
 
+def load_pages():
+    """content/pages/<網址代號>/index.md：自訂的中文介紹頁，產生 /zh_tw/<網址代號>/，並加進主選單。"""
+    out = []
+    d = ROOT / "content" / "pages"
+    for f in sorted(d.glob("*/index.md")) if d.is_dir() else []:
+        fm, body = split_fm(f.read_text(encoding="utf-8"))
+        out.append({"slug": f.parent.name, "title": fm.get("title", f.parent.name),
+                    "menu": fm.get("menu") or fm.get("title", f.parent.name), "body": body})
+    return out
+
+
+PAGES = load_pages()
+
+
 def add_menu(text):
-    """在中文主選單「聯繫我們」前加「市場情報」（桌機、平板、手機三組選單都加）。"""
-    item = ('<li class="e-n-menu-item"><div class="e-n-menu-title elementor-animation-float">'
-            '<a class="e-n-menu-title-container e-focus e-link" href="/zh_tw/reports/">'
-            '<span class="e-n-menu-title-text">市場情報</span></a></div></li>')
+    """在中文主選單「聯繫我們」前加自訂介紹頁與「市場情報」（桌機、平板、手機三組選單都加）。"""
+    links = [(f"/zh_tw/{pg['slug']}/", pg["menu"]) for pg in PAGES] + [("/zh_tw/reports/", "市場情報")]
+    item = "".join('<li class="e-n-menu-item"><div class="e-n-menu-title elementor-animation-float">'
+                   f'<a class="e-n-menu-title-container e-focus e-link" href="{h}">'
+                   f'<span class="e-n-menu-title-text">{html.escape(l)}</span></a></div></li>' for h, l in links)
     pat = re.compile(r'(<li class="e-n-menu-item">(?:(?!</li>).)*?href="/zh_tw/contact-us/")', re.S)
     text = pat.sub(lambda m: item + m.group(1), text)
     # 舊式選單（頁尾、行動選單）
     pat2 = re.compile(r'(<li id="menu-item-\d+"[^>]*><a href="/zh_tw/contact-us/">)')
-    text = pat2.sub(lambda m: '<li class="menu-item"><a href="/zh_tw/reports/">市場情報</a></li>' + m.group(1), text)
+    old_items = "".join(f'<li class="menu-item"><a href="{h}">{html.escape(l)}</a></li>' for h, l in links)
+    text = pat2.sub(lambda m: old_items + m.group(1), text)
     return add_footer(text, zh=True)
 
 
@@ -268,6 +284,12 @@ def main():
         hub.append(f'<h2><a href="/zh_tw/reports/{kind}/">{label}</a></h2>'
                    f'<ul class="list">{"".join(lis[:3]) or empty}</ul>')
     write(OUT / "zh_tw" / "reports" / "index.html", page(template, "市場情報", "".join(hub)))
+    for pg in PAGES:
+        md.reset()
+        inner = (f'<h1>{html.escape(pg["title"])}</h1>{md.convert(pg["body"])}'
+                 '<p style="margin-top:32px"><a href="/zh_tw/contact-us/" style="display:inline-block;padding:10px 28px;'
+                 'border-radius:24px;background:#0b5ea8;color:#fff;font-weight:600">聯繫我們</a></p>')
+        write(OUT / "zh_tw" / pg["slug"] / "index.html", page(template, pg["title"], inner))
 
     n = 0
     wpjson = re.compile(r'<link rel=["\'](?:alternate|https://api\.w\.org/|EditURI)["\'][^>]*(?:wp-json|xmlrpc|api\.w\.org)[^>]*>\s*')
