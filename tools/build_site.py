@@ -226,6 +226,29 @@ TEAM_CSS = """<style id="allo2-team">
 </style>"""
 
 
+# 關於頁「重要發展歷程」2024 年之後補上的項目（2026-12-04 wilson 提供）
+MILESTONES = {
+    "zh": [("2025 年", "莫三比克專案進行可行性評估。"),
+           ("2026 年", "肯亞專案進行可行性評估。")],
+    "en": [("2025", "Conducted a project feasibility assessment in Mozambique."),
+           ("2026", "Project feasibility assessment in Kenya.")],
+}
+
+
+def add_milestones(text, lang):
+    s, e = element(text, "34c8983")
+    if s < 0 or "allo2-milestone" in text:
+        return text
+    block = text[s:e]
+    extra = ""
+    for title, desc in MILESTONES[lang]:
+        b = block.replace('elementor-widget-image-box"', 'elementor-widget-image-box allo2-milestone"', 1)
+        b = re.sub(r'(<div class="elementor-image-box-title">)[^<]*', lambda m: m.group(1) + html.escape(title), b, count=1)
+        b = re.sub(r'(<p class="elementor-image-box-description">).*?(</p>)', lambda m: m.group(1) + html.escape(desc) + m.group(2), b, count=1, flags=re.S)
+        extra += b
+    return text[:e] + extra + text[e:]
+
+
 def add_team(text, lang):
     """關於頁：在「顧問」區塊（01b559d）後面複製一份，做成「團隊」區塊；成員來自 content/team.json。"""
     import json
@@ -412,7 +435,8 @@ def main():
         t = f.read_text(encoding="utf-8")
         t2 = wpjson.sub("", t)  # 靜態站沒有 WordPress 後台介面，拿掉指向它的連結
         if f.parent.name == "home-2":  # 關於頁加回團隊區塊
-            t2 = add_team(t2, "zh" if "zh_tw" in f.parts else "en")
+            lang = "zh" if "zh_tw" in f.parts else "en"
+            t2 = add_milestones(add_team(t2, lang), lang)
         if "zh_tw" in f.parts:
             t2 = add_menu(t2)
             # 自動翻譯（GTranslate）：原站在中文頁也把原文設成英文，Google 因此不翻中文內容。中文頁改成以繁中為原文。
