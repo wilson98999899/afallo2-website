@@ -325,11 +325,17 @@ COLLAPSE_CSS = ("<style>.allo2-sec{border-top:1px solid #dde3ea;margin:0}.allo2-
                 ".allo2-sec[open]>summary::before{transform:rotate(90deg)}.allo2-sec>summary h2{margin:12px 0}"
                 ".allo2-toggle{margin:8px 0 4px;padding:4px 14px;border:1px solid #0b5ea8;border-radius:16px;"
                 "background:#fff;color:#0b5ea8;cursor:pointer;font-size:14px}</style>")
-COLLAPSE_JS = ("<script>(function(){var b=document.querySelector('.allo2-toggle');if(!b)return;"
-               "var d=document.querySelectorAll('.allo2-sec');b.onclick=function(){var o=b.dataset.open!=='1';"
-               "d.forEach(function(x){x.open=o});b.dataset.open=o?'1':'0';b.textContent=o?'全部收合':'全部展開'};"
-               "function h(){if(!location.hash)return;var t=document.getElementById(decodeURIComponent(location.hash.slice(1)));"
-               "var p=t&&t.closest('.allo2-sec');if(p)p.open=true}h();addEventListener('hashchange',h);document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(a&&(a.getAttribute('href')||'').charAt(0)=='#')setTimeout(function(){h();var t=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(t)t.scrollIntoView()},0)})})();</script>")
+COLLAPSE_JS = ("<script>(function(){var d=document.querySelectorAll('.allo2-sec');var b=document.querySelector('.allo2-toggle');"
+               "if(b)b.onclick=function(){var o=b.dataset.open!=='1';d.forEach(function(x){x.open=o});"
+               "b.dataset.open=o?'1':'0';b.textContent=o?'全部收合':'全部展開'};"
+               "function op(id,go){var t=id&&document.getElementById(id);var p=t&&t.closest('.allo2-sec');"
+               "if(p)p.open=true;if(t&&go)t.scrollIntoView({behavior:'smooth',block:'center'});return t}"
+               "if(location.hash)op(decodeURIComponent(location.hash.slice(1)),true);"
+               "addEventListener('hashchange',function(){op(decodeURIComponent(location.hash.slice(1)),true)});"
+               "document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');"
+               "var h=a&&a.getAttribute('href')||'';if(h.charAt(0)!=='#'||h.length<2)return;"
+               "var t=document.getElementById(decodeURIComponent(h.slice(1)));if(!t||!t.closest('.allo2-sec'))return;"
+               "e.preventDefault();e.stopImmediatePropagation();op(t.id,true);history.replaceState(null,'',h)},true)})();</script>")
 
 
 def collapse_sections(body):
