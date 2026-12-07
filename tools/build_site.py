@@ -239,7 +239,10 @@ def protect_brand(text):
     for i in range(0, len(parts), 2):  # 偶數位置是標籤之間的文字
         if parts[i].strip():
             parts[i] = BRAND_RE.sub(r'<span class="notranslate">\1</span>', parts[i])
-    css = '<style id="allo2-brand">html.translated-ltr span.notranslate{margin:0 .25em}</style>'
+    # 頁首 logo 加上限（2026-12-07 wilson 反映在某些螢幕寬度下 logo 被放到半個畫面大；原站桌機約 86px）
+    css = ('<style id="allo2-brand">html.translated-ltr span.notranslate{margin:0 .25em}'
+           '.elementor-element-f8d567c img,.elementor-element-40d4a1b img,.elementor-element-0521116 img'
+           '{max-width:100px!important;height:auto!important}</style>')
     return head.replace("</head>", css + "</head>", 1) + "".join(parts)
 
 
