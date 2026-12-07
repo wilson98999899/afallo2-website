@@ -478,8 +478,31 @@ def add_footer(text, zh):
         out = ""
         for href, label in links:
             out += re.sub(r'<a href="[^"]*contact-us/">.*?</a>', f'<a href="{href}">{label}</a>', block, count=1, flags=re.S)
-        return out + block
-    return foot.sub(extra, text, count=1)
+        news = re.sub(r'<a href="[^"]*contact-us/">.*?</a>',
+                      f'<a href="{"/zh_tw" if zh else ""}/insights-and-news/">{"觀點與動態" if zh else "Insights &amp; News"}</a>',
+                      block, count=1, flags=re.S)
+        return news + out + block
+    return fix_footer(foot.sub(extra, text, count=1))
+
+
+FOOTER_CSS = ("<style>.elementor-element-9b82070{display:none}"
+              ".elementor-element-87e9b2d .elementor-heading-title,.elementor-element-3130697 .elementor-heading-title"
+              "{font-size:16px!important;font-weight:400!important;line-height:28.8px!important}"
+              ".elementor-element-87e9b2d,.elementor-element-3130697{margin:0!important}"
+              ".elementor-element-87e9b2d>.elementor-widget-container,.elementor-element-3130697>.elementor-widget-container"
+              "{margin:0!important;padding:2.5px 0!important}</style>")
+
+
+def fix_footer(text):
+    """頁尾每欄只留一個大標題：第一欄「服務與專案」、第二欄「合作機會」、第三欄「關於 AllO2」；其他連結一律小字。"""
+    h2 = lambda eid: re.search(r'(<div class="elementor-element elementor-element-' + eid + r' .*?<h2[^>]*>)(.*?)(</h2>)', text, re.S)
+    about, svc, news = h2("5367941"), h2("9b82070"), h2("a60c7ab")
+    if not (about and svc and news):
+        return text
+    about_in, svc_in = about.group(2), svc.group(2)
+    text = text.replace(news.group(0), news.group(1) + about_in + news.group(3), 1)
+    text = text.replace(about.group(0), about.group(1) + svc_in + about.group(3), 1)
+    return text.replace("</head>", FOOTER_CSS + "</head>", 1)
 
 
 # 2026-12-07：正式站 afallo2.com、測試站 www.clouding-media.com 用同一份程式建置，網址依 GitHub 專案名稱判斷。
