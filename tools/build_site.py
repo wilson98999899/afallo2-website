@@ -620,7 +620,7 @@ def build_meta(base):
                 qa = []
                 st = t2.find('class="allo2-reports"'); main = t2[st:t2.find("</main>", st)]
                 for q, a_ in re.findall(r"<h2[^>]*>(.*?)</h2>(.*?)(?=<h2|<p style=\"margin-top:32px|$)", main, re.S):
-                    ans = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"</?(?:a|strong|em|b|code)[^>]*>", "", a_)))).strip()
+                    ans = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"</?(?:a|strong|em|b|code)(?:\s[^>]*)?>", "", a_)))).strip()
                     ans = re.sub(r" ([，。、：；）])", lambda mm: mm.group(1), ans)
                     if ans:
                         qa.append({"@type": "Question", "name": html.unescape(re.sub(r"<[^>]+>", "", q)).strip(),
