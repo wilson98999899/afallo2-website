@@ -229,6 +229,10 @@ def main():
         print(r.stderr)
         return 1
     git("push", "origin", f"HEAD:{branch}")
+    # 2026-12-07 起：clouding-media.com 是測試站（origin），afallo2.com 是正式站（prod）；報告兩邊都上。
+    if git("remote", "get-url", "prod", check=False).returncode == 0:
+        git("push", "prod", f"HEAD:{branch}")
+        print("已同步推送到正式站（afallo2.com）。")
     print(f"已推送到 {branch}，網站約 2 分鐘後更新。")
     return 0
 
