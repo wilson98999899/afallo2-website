@@ -512,7 +512,18 @@ def build_meta(base):
         path = "/" if rel == "." else f"/{rel}/"
         url = base + urllib.parse.quote(path)
         t = f.read_text(encoding="utf-8")
+        if path.startswith("/wp-content/"):
+            continue
         t2 = re.sub(r'<link rel="alternate" type="application/rss\+xml"[^>]*>\s*', "", t)  # 靜態站沒有 RSS
+        t2 = t2.replace('<link rel="canonical" href="' + chr(92) + '/', '<link rel="canonical" href="/')  # 原站分頁的 canonical 有跳脫斜線
+        t2 = re.sub(r'(<link rel="canonical" href=")/', lambda mm: mm.group(1) + base + "/", t2)
+        if re.match(r"^/(zh_tw/)?author/", path) and 'name="robots"' not in t2:
+            t2 = t2.replace("<head>", '<head><meta name="robots" content="noindex, follow">', 1)
+        if not re.search(r'<meta name="description" content="[^"]{20,}', t2):  # 沒有描述的頁面（分類頁等）用頁面開頭文字補
+            dsc = page_text(t2)[:150]
+            if dsc:
+                t2 = re.sub(r'<meta name="description"[^>]*>', "", t2)
+                t2 = t2.replace("</head>", f'<meta name="description" content="{html.escape(dsc)}"/></head>', 1)
         zh = path.startswith("/zh_tw/")
         other = (path[len("/zh_tw"):] if zh else "/zh_tw" + path)
         generated = 'class="allo2-reports"' in t2
@@ -597,7 +608,7 @@ def build_seo(template):
     for f in sorted(OUT.rglob("index.html")):
         rel = f.parent.relative_to(OUT).as_posix()
         path = "/" if rel == "." else f"/{rel}/"
-        if re.match(r"^/(zh_tw/)?(search|author)/", path):
+        if re.match(r"^/(zh_tw/)?(search|author)/", path) or path.startswith("/wp-content/"):
             continue
         t = f.read_text(encoding="utf-8")
         t2 = re.sub(r'(<link rel="canonical" href=")/', lambda m: m.group(1) + base + "/", t)
