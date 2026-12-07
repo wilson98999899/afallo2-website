@@ -490,7 +490,8 @@ FOOTER_CSS = ("<style>.elementor-element-9b82070{display:none}"
               "{font-size:16px!important;font-weight:400!important;line-height:28.8px!important}"
               ".elementor-element-87e9b2d,.elementor-element-3130697{margin:0!important}"
               ".elementor-element-87e9b2d>.elementor-widget-container,.elementor-element-3130697>.elementor-widget-container"
-              "{margin:0!important;padding:2.5px 0!important}</style>")
+              "{margin:0!important;padding:2.5px 0!important}"
+              ".elementor-element-87e9b2d~.elementor-element-87e9b2d,.elementor-element-3130697{margin-top:-20px!important}</style>")
 
 
 def fix_footer(text):
