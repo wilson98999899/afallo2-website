@@ -113,7 +113,7 @@ def add_menu(text):
     """在中文主選單「聯繫我們」前加自訂介紹頁與「市場情報」（桌機、平板、手機三組選單都加）。"""
     links = [(f"/zh_tw/{pg['slug']}/", pg["menu"]) for pg in PAGES if not pg["submenu"]] + [("/zh_tw/reports/", "市場情報")]
     # submenu: services 的頁面放進「服務與專案」下拉選單（含頁尾同一組清單），排在「我們的碳權專案」前面
-    sub = re.compile(r'<li class="elementor-icon-list-item[^"]*">\s*<a href="/zh_tw/what-we-do/#Our-Project">.*?</li>', re.S)
+    sub = re.compile(r'<li class="elementor-icon-list-item[^"]*">\s*<a href="(?:/zh_tw/what-we-do/)?#Our-Project">.*?</li>', re.S)  # 含服務頁內的頁內子選單
     for pg in PAGES:
         if pg["submenu"] == "services":
             text = sub.sub(lambda m: re.sub(r'href="[^"]*"', f'href="/zh_tw/{pg["slug"]}/"', re.sub(
@@ -346,7 +346,7 @@ def build_search(template_zh, template_en):
 
 def add_submenu_en(text):
     """英文頁：有英文版的 submenu: services 頁面，放進 What We Do 下拉選單（含頁尾），排在 Our Project 前面。"""
-    sub = re.compile(r'<li class="elementor-icon-list-item[^"]*">\s*<a href="/what-we-do/#Our-Project">.*?</li>', re.S)
+    sub = re.compile(r'<li class="elementor-icon-list-item[^"]*">\s*<a href="(?:/what-we-do/)?#Our-Project">.*?</li>', re.S)  # 含服務頁內的頁內子選單
     for pg in PAGES:
         if pg["submenu"] == "services" and pg["en"]:
             label = html.escape(pg["en"]["menu"])
