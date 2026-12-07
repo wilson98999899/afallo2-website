@@ -280,6 +280,3 @@ Isometric 於 12 月 1 日發表文章，說明《避免毀林與森林劣化協
 35. 資料來源：Mattos Filho (2026), SBCE 第一階段受規範活動部令草案公眾諮詢（僅二手，原文未讀）, https://www.mattosfilho.com.br/?p=123560
 36. 資料來源：IFRS Foundation (2026), Exposure Draft: Nature-related Disclosures, https://www.ifrs.org/projects/work-plan/biodiversity-ecosystems-and-ecosystem-services/ed-cl-nature-related-disclosures/
 37. 資料來源：Gold Standard (2026), Consultations, https://www.goldstandard.org/consultations
-
-
-[下載 2026-W50-市場資訊週報.docx](2026-W50-市場資訊週報.docx)
