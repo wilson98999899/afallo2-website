@@ -472,6 +472,8 @@ def add_footer(text, zh):
     foot = re.compile(r'(<div class="elementor-element elementor-element-87e9b2d .*?</h2>\s*</div>\s*</div>)', re.S)
     links = ((("/zh_tw/reports/weekly/", "市場週報"), ("/zh_tw/reports/scan/", "碳市場掃描")) if zh else
              (("/zh_tw/reports/weekly/", "Weekly Market Report"), ("/zh_tw/reports/scan/", "Carbon Market Scan")))
+    if any(pg["slug"] == "faq" for pg in PAGES):
+        links += ((("/zh_tw/faq/", "常見問題"),) if zh else (("/faq/", "FAQ"),))
 
     def extra(m):
         block = m.group(1)
@@ -614,6 +616,17 @@ def build_meta(base):
                 graph.append({"@type": "Article", "@id": url + "#article", "headline": title, "datePublished": d.group(1),
                               "inLanguage": "zh-TW", "mainEntityOfPage": url, "description": desc,
                               "author": {"@id": f"{base}/#organization"}, "publisher": {"@id": f"{base}/#organization"}})
+            elif path.strip("/").endswith("faq"):
+                qa = []
+                st = t2.find('class="allo2-reports"'); main = t2[st:t2.find("</main>", st)]
+                for q, a_ in re.findall(r"<h2[^>]*>(.*?)</h2>(.*?)(?=<h2|<p style=\"margin-top:32px|$)", main, re.S):
+                    ans = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"</?(?:a|strong|em|b|code)[^>]*>", "", a_)))).strip()
+                    ans = re.sub(r" ([，。、：；）])", lambda mm: mm.group(1), ans)
+                    if ans:
+                        qa.append({"@type": "Question", "name": html.unescape(re.sub(r"<[^>]+>", "", q)).strip(),
+                                   "acceptedAnswer": {"@type": "Answer", "text": ans}})
+                graph.append({"@type": "FAQPage", "@id": url, "url": url, "name": title, "inLanguage": "zh-TW" if zh else "en",
+                              "isPartOf": {"@id": f"{base}/#website"}, "mainEntity": qa})
             elif any(path.strip("/").endswith(pg["slug"]) for pg in PAGES if pg["submenu"] == "services"):
                 graph.append({"@type": "Service", "@id": url + "#service", "name": title, "description": desc, "url": url,
                               "serviceType": title, "provider": {"@id": f"{base}/#organization"},
