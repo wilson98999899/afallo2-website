@@ -452,10 +452,147 @@ def site_url():
     return "https://afallo2.com"
 
 
+# 2026-12-07 SEO／GEO 健檢：結構化資料、hreflang、描述、H1、llms.txt。只用網站上已有、或使用者確認過的公司資料，不新增數據。
+ORG_SAME_AS = ["https://www.facebook.com/profile.php?id=61571855224086",
+               "https://www.instagram.com/allo2_2020/",
+               "https://www.youtube.com/channel/UChk_j94mKLTWlDDQ1aYPivw"]
+ORG_LEGAL = "奧森氧國際股份有限公司"
+ORG_ALT = ["AllO2", "ALLO2", "奧森氧國際"]
+
+
+def org_ld(base):
+    return {"@type": "Organization", "@id": f"{base}/#organization", "name": "AllO2 奧森氧國際",
+            "legalName": ORG_LEGAL, "alternateName": ORG_ALT, "url": f"{base}/",
+            "logo": f"{base}/wp-content/uploads/2024/11/home-logo-icon-150x150.png",
+            "email": "tcwang@afallo2.com", "sameAs": ORG_SAME_AS}
+
+
+def fix_rankmath_ld(block, base, title=""):
+    """原站外掛產生的 JSON-LD：Person 改成 Organization、補正式名稱與社群連結、相對網址改絕對網址。"""
+    import json
+    try:
+        data = json.loads(block)
+    except ValueError:
+        return block
+    def walk(o):
+        if isinstance(o, dict):
+            if o.get("@type") == "Person" and o.get("name") not in ("AllO2", "奧森氧國際"):
+                o.clear()  # 原站文章作者是架站帳號，改成公司
+                o["@id"] = f"{base}/#organization"
+                return
+            if o.get("@type") in (["Person", "Organization"], "Person"):
+                o["@type"] = "Organization"
+                o.update({k: v for k, v in org_ld(base).items() if k not in ("@id", "@type", "name")})
+            if o.get("@type") == "WebPage" and title:
+                o["name"] = title
+            if o.get("@type") == "WebPage" and title and "headline" in o:
+                o.pop("headline")
+            if o.get("@type") == "Article":
+                o["@type"] = "WebPage"
+                o.pop("headline", None)
+                if title:
+                    o["name"] = title
+            for k, v in list(o.items()):
+                if isinstance(v, str) and v.startswith("/") and k in ("@id", "url", "contentUrl", "item"):
+                    o[k] = base + v
+                else:
+                    walk(v)
+        elif isinstance(o, list):
+            for x in o:
+                walk(x)
+    walk(data)
+    return json.dumps(data, ensure_ascii=False)
+
+
+def build_meta(base):
+    import json
+    n = 0
+    for f in OUT.rglob("index.html"):
+        rel = f.parent.relative_to(OUT).as_posix()
+        path = "/" if rel == "." else f"/{rel}/"
+        url = base + urllib.parse.quote(path)
+        t = f.read_text(encoding="utf-8")
+        t2 = re.sub(r'<link rel="alternate" type="application/rss\+xml"[^>]*>\s*', "", t)  # 靜態站沒有 RSS
+        zh = path.startswith("/zh_tw/")
+        other = (path[len("/zh_tw"):] if zh else "/zh_tw" + path)
+        generated = 'class="allo2-reports"' in t2
+        if generated:
+            # 自訂頁（報告、介紹頁）沿用了「觀點與動態」的模板，這裡把描述、hreflang、og:url、結構化資料改成自己的
+            m = re.search(r'<div class="allo2-reports">(.*)</main>', t2, re.S)
+            text = page_text("<main id=\"main\">" + (m.group(1) if m else "") + "</main>")
+            text = re.sub(r"^(市場週報|碳市場掃描)\s+(市場週報|碳市場掃描)\s+", "", text)
+            h1 = re.search(r"<h1>(.*?)</h1>", t2, re.S)
+            title = html.unescape(re.sub(r"<[^>]+>", "", h1.group(1))) if h1 else ""
+            desc = re.sub(r"^" + re.escape(title) + r"\s*", "", text)
+            desc = re.sub(r"^(市場週報|碳市場掃描)｜\d{4}-\d{2}-\d{2}\s*", "", desc)[:150]
+            t2 = re.sub(r'(<meta (?:name="description"|property="og:description"|name="twitter:description") content=")[^"]*',
+                        lambda mm: mm.group(1) + html.escape(desc), t2)
+            if 'name="description"' not in t2:
+                t2 = t2.replace("</head>", f'<meta name="description" content="{html.escape(desc)}"/></head>', 1)
+            t2 = re.sub(r'<link rel="alternate" hreflang="[^"]+" href="[^"]*"\s*/>\s*', "", t2)
+            pair = [("zh-TW" if zh else "en", path)]
+            if (OUT / other.strip("/") / "index.html").is_file():
+                pair.append(("en" if zh else "zh-TW", other))
+            t2 = t2.replace("</head>", "".join(f'<link rel="alternate" hreflang="{l}" href="{base}{urllib.parse.quote(h)}"/>' for l, h in pair) + "</head>", 1)
+            t2 = re.sub(r'<script type="application/ld\+json"[^>]*>.*?</script>', "", t2, flags=re.S)
+            graph = [org_ld(base)]
+            d = re.search(r"/reports/\w+/(\d{4}-\d{2}-\d{2})/$", path)
+            if d:
+                graph.append({"@type": "Article", "@id": url + "#article", "headline": title, "datePublished": d.group(1),
+                              "inLanguage": "zh-TW", "mainEntityOfPage": url, "description": desc,
+                              "author": {"@id": f"{base}/#organization"}, "publisher": {"@id": f"{base}/#organization"}})
+            elif any(path.strip("/").endswith(pg["slug"]) for pg in PAGES if pg["submenu"] == "services"):
+                graph.append({"@type": "Service", "@id": url + "#service", "name": title, "description": desc, "url": url,
+                              "serviceType": title, "provider": {"@id": f"{base}/#organization"},
+                              "inLanguage": "zh-TW" if zh else "en"})
+            else:
+                graph.append({"@type": "WebPage", "@id": url, "url": url, "name": title, "inLanguage": "zh-TW" if zh else "en",
+                              "isPartOf": {"@id": f"{base}/#website"}})
+            t2 = t2.replace("</head>", '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False) + "</script></head>", 1)
+        else:
+            t2 = re.sub(r'(<script type="application/ld\+json"[^>]*>)(.*?)(</script>)',
+                        lambda mm: mm.group(1) + fix_rankmath_ld(mm.group(2), base, html.unescape(re.search(r"<title>(.*?)</title>", t2, re.S).group(1)) if "<title>" in t2 else "") + mm.group(3), t2, flags=re.S)
+            t2 = re.sub(r'(<link rel="alternate" hreflang="[^"]+" href=")/', lambda mm: mm.group(1) + base + "/", t2)
+        t2 = re.sub(r'(<meta property="og:url" content=")[^"]*', lambda mm: mm.group(1) + url, t2)
+        if not re.search(r'<link rel="canonical"', t2):
+            t2 = t2.replace("</head>", f'<link rel="canonical" href="{url}" />' + "</head>", 1)
+        if not re.search(r"<h1[\s>]", t2):  # 沒有 H1 的頁面（例如首頁），用頁面標題補一個只給搜尋引擎與讀屏軟體看的 H1
+            ti = re.search(r"<title>(.*?)</title>", t2, re.S)
+            if ti:
+                t2 = re.sub(r'(<main id="main"[^>]*>)', lambda mm: mm.group(1) + '<h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">' + ti.group(1) + "</h1>", t2, count=1)
+        if t2 != t:
+            f.write_text(t2, encoding="utf-8")
+            n += 1
+    return n
+
+
+def build_llms(base):
+    """llms.txt：給 AI 搜尋看的網站導覽（公司簡介、服務頁、報告），內容取自網站現有文字。"""
+    lines = [f"# AllO2 奧森氧國際（{ORG_LEGAL}）", "",
+             "> 自然碳匯與碳權顧問：提供碳權顧問服務、自然碳匯專案開發、土地永續評估與熱點風險評估（TNFD「定位」階段）。"
+             " AllO2 provides carbon consulting, nature-based carbon project development, land sustainability assessment and hotspot risk assessment.", "",
+             "## 主要頁面 / Main pages"]
+    for path, name in [("/zh_tw/", "首頁"), ("/zh_tw/home-2/", "關於 AllO2（公司歷程、團隊、顧問）"),
+                       ("/zh_tw/what-we-do/", "服務與專案（顧問服務、碳權開發、熱點風險評估、我們的碳權專案）"),
+                       ("/zh_tw/hotspot-risk-assessment/", "熱點風險評估報告"), ("/zh_tw/sustainability-in-action/", "永續實踐"),
+                       ("/zh_tw/insights-and-news/", "觀點與動態"), ("/zh_tw/contact-us/", "聯繫我們"),
+                       ("/", "Home (English)"), ("/home-2/", "About AllO2"), ("/what-we-do/", "What We Do"),
+                       ("/hotspot-risk-assessment/", "Hotspot Risk Assessment"), ("/contact-us/", "Contact Us")]:
+        if (OUT / path.strip("/") / "index.html").is_file() or path == "/":
+            lines.append(f"- [{name}]({base}{path})")
+    lines += ["", "## 市場情報 / Market intelligence",
+              f"- [市場週報（每週碳市場重點）]({base}/zh_tw/reports/weekly/)",
+              f"- [碳市場掃描]({base}/zh_tw/reports/scan/)", "", "## 其他 / Optional",
+              f"- [網站地圖 Sitemap]({base}/sitemap.xml)"] + [f"- {u}" for u in ORG_SAME_AS]
+    (OUT / "llms.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def build_seo(template):
     """sitemap.xml、robots.txt、404 頁、絕對網址的 canonical；測試站全站 noindex，避免和正式站重複收錄。"""
     base = site_url()
     test = "clouding-media" in base
+    build_meta(base)
+    build_llms(base)
     urls = []
     for f in sorted(OUT.rglob("index.html")):
         rel = f.parent.relative_to(OUT).as_posix()
