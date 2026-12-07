@@ -699,7 +699,8 @@ def redirect_stubs(base):
     """舊網址 /home-2/ 留一頁自動轉到 /about/，外部舊連結和搜尋結果不會變 404。"""
     nf = OUT / "404.html"
     nf.write_text(nf.read_text(encoding="utf-8").replace("/" + "home-2/", "/about/").replace("All O2", "AllO2"), encoding="utf-8")
-    for old, new in (("home-2", "/about/"), ("zh_tw/home-2", "/zh_tw/about/")):
+    # /faq/：2026-12-08 使用者決定拿掉常見問題頁（不要自問自答的形式），舊網址轉到關於頁
+    for old, new in (("home-2", "/about/"), ("zh_tw/home-2", "/zh_tw/about/"), ("faq", "/about/"), ("zh_tw/faq", "/zh_tw/about/")):
         stub = ('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Redirecting…</title>'
                 f'<link rel="canonical" href="{base}{new}"><meta name="robots" content="noindex, follow">'
                 f'<meta http-equiv="refresh" content="0; url={new}">'
