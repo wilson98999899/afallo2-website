@@ -13,8 +13,10 @@
 用法：python tools/build_site.py   （在倉庫根目錄執行；需要 pip install markdown）
 """
 import html
+import os
 import re
 import shutil
+import urllib.parse
 from pathlib import Path
 
 import markdown
@@ -442,6 +444,53 @@ def add_footer(text, zh):
     return foot.sub(extra, text, count=1)
 
 
+# 2026-12-07：正式站 afallo2.com、測試站 www.clouding-media.com 用同一份程式建置，網址依 GitHub 專案名稱判斷。
+def site_url():
+    repo = os.environ.get("GITHUB_REPOSITORY", "")
+    if repo.endswith("/clouding-media-site"):
+        return "https://www.clouding-media.com"
+    return "https://afallo2.com"
+
+
+def build_seo(template):
+    """sitemap.xml、robots.txt、404 頁、絕對網址的 canonical；測試站全站 noindex，避免和正式站重複收錄。"""
+    base = site_url()
+    test = "clouding-media" in base
+    urls = []
+    for f in sorted(OUT.rglob("index.html")):
+        rel = f.parent.relative_to(OUT).as_posix()
+        path = "/" if rel == "." else f"/{rel}/"
+        if re.match(r"^/(zh_tw/)?(search|author)/", path):
+            continue
+        t = f.read_text(encoding="utf-8")
+        t2 = re.sub(r'(<link rel="canonical" href=")/', lambda m: m.group(1) + base + "/", t)
+        if test and 'name="robots" content="noindex' not in t2:
+            t2 = t2.replace("<head>", '<head><meta name="robots" content="noindex, nofollow">', 1)
+        if t2 != t:
+            f.write_text(t2, encoding="utf-8")
+        m = re.search(r"/reports/\w+/(\d{4}-\d{2}-\d{2})/$", path)
+        lastmod = f"<lastmod>{m.group(1)}</lastmod>" if m else ""
+        urls.append(f"<url><loc>{base}{urllib.parse.quote(path)}</loc>{lastmod}</url>")
+    xml = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+           + "\n".join(urls) + "\n</urlset>\n")
+    (OUT / "sitemap.xml").write_text(xml, encoding="utf-8")
+    # 舊 WordPress（Yoast）在 Search Console 提交過的 sitemap 網址，換站後不要變 404
+    index = ('<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+             f"<sitemap><loc>{base}/sitemap.xml</loc></sitemap>\n</sitemapindex>\n")
+    for name in ("sitemap_index.xml", "wp-sitemap.xml"):
+        (OUT / name).write_text(index, encoding="utf-8")
+    for name in ("post-sitemap.xml", "page-sitemap.xml", "category-sitemap.xml", "film-sitemap.xml"):
+        (OUT / name).write_text(xml, encoding="utf-8")
+    robots = ("User-agent: *\nDisallow: /\n" if test else
+              f"User-agent: *\nAllow: /\nDisallow: /search/\nDisallow: /zh_tw/search/\n\nSitemap: {base}/sitemap.xml\n")
+    (OUT / "robots.txt").write_text(robots, encoding="utf-8")
+    nf = page(template, "找不到這個頁面",
+              '<h1>找不到這個頁面 / Page not found</h1><p>網址可能已經變更。請回<a href="/zh_tw/">首頁</a>，或用<a href="/zh_tw/search/">站內搜尋</a>。</p>'
+              '<p>This page may have moved. Go to the <a href="/">home page</a> or <a href="/search/">search</a>.</p>')
+    write(OUT / "404.html", nf.replace("<head>", '<head><meta name="robots" content="noindex">', 1))
+    return len(urls)
+
+
 def main():
     if OUT.exists():  # 只清內容、保留資料夾本身（預覽伺服器可能正開著它）
         for p in OUT.iterdir():
@@ -523,7 +572,8 @@ def main():
         if 'id="allo2-search"' not in t and "</body>" in t:
             t = protect_brand(t)
             f.write_text(t.replace("</body>", SEARCH_JS + FORM_JS + "</body>", 1), encoding="utf-8")
-    print(f"完成：選單更新 {n} 頁，搜尋索引 {k} 頁")
+    s = build_seo(template)
+    print(f"完成：選單更新 {n} 頁，搜尋索引 {k} 頁，sitemap {s} 頁（{site_url()}）")
 
 
 if __name__ == "__main__":
