@@ -116,7 +116,7 @@ def add_menu(text):
     sub = re.compile(r'<li class="elementor-icon-list-item[^"]*">\s*<a href="(?:/zh_tw/what-we-do/)?#Our-Project">.*?</li>', re.S)  # 含服務頁內的頁內子選單
     for pg in PAGES:
         if pg["submenu"] == "services":
-            text = sub.sub(lambda m: re.sub(r'href="[^"]*"', f'href="/zh_tw/{pg["slug"]}/"', re.sub(
+            text = sub.sub(lambda m: re.sub(r'href="[^"]*"', f'href="/zh_tw/what-we-do/#{HOTSPOT_ANCHOR}"', re.sub(
                 r'(<span class="elementor-icon-list-text">)[^<]*', lambda s: s.group(1) + html.escape(pg["menu"]), m.group(0)), count=1) + m.group(0), text)
     item = "".join('<li class="e-n-menu-item"><div class="e-n-menu-title elementor-animation-float">'
                    f'<a class="e-n-menu-title-container e-focus e-link" href="{h}">'
@@ -344,13 +344,61 @@ def build_search(template_zh, template_en):
     return len(idx)
 
 
+# 2026-12-07 wilson：服務與專案頁內文也要有「熱點風險評估」一段（和顧問服務、碳權開發並列），不必另點進去才看得到。
+HOTSPOT_ANCHOR = "Hotspot-Risk-Assessment"
+HOTSPOT_SECTION = {
+    "zh": {
+        "h2": "熱點風險評估",
+        "html": "<p>企業的廠區、供應商，甚至購買的綠電憑證所對應的發電場址，都座落在真實的土地上。熱點風險評估報告用地理位置，找出這些地點周邊的保護區、重要生物多樣性地區、缺水流域與高災害風險區域，讓您知道該優先關注哪裡。</p>"
+                "<h3><span style=\"color: #006da7;\">適合誰</span></h3>"
+                "<p>準備依循 TNFD（自然相關財務揭露）框架揭露的企業、想掌握供應鏈場址自然風險的採購與永續團隊，以及採購綠電憑證、希望事先避開高自然風險發電場址的企業。</p>"
+                "<h3><span style=\"color: #006da7;\">我們怎麼做、您會拿到</span></h3>"
+                "<p>我們盤點您的場址並轉成地理座標，套疊保護區、生物多樣性、水資源與自然災害等空間資料，依風險高低篩出優先關注的熱點，對應 TNFD LEAP 方法中的「定位（Locate）」階段。您會拿到場址風險地圖與優先關注清單、各熱點的風險說明與資料來源，以及可用於永續報告書或 TNFD 揭露的素材與後續行動建議。</p>",
+        "more": "了解更多", "url": "/zh_tw/hotspot-risk-assessment/",
+    },
+    "en": {
+        "h2": "Hotspot Risk Assessment",
+        "html": "<p>Factories, suppliers, and even the power plants behind the green energy certificates a company buys all sit on real land. Our Hotspot Risk Assessment Report uses location data to find which of these sites are near protected areas, key biodiversity areas, water-stressed basins, or zones with high natural-hazard risk, so you know which sites to look at first.</p>"
+                "<h3><span style=\"color: #006da7;\">Who it is for</span></h3>"
+                "<p>Companies preparing disclosures under the TNFD (Taskforce on Nature-related Financial Disclosures) framework, procurement and sustainability teams that want to understand nature-related risks across supplier sites, and companies buying green energy certificates that want to avoid power plants with high nature-related risk.</p>"
+                "<h3><span style=\"color: #006da7;\">How we work and what you receive</span></h3>"
+                "<p>We map your sites to geographic coordinates, overlay spatial data on protected areas, biodiversity, water resources, and natural hazards, and rank sites by risk level, in line with the \"Locate\" phase of the TNFD LEAP approach. You receive a site risk map and priority list, a risk explanation and data sources for each hotspot, and material you can use in sustainability reports or TNFD disclosures, plus recommended next steps.</p>",
+        "more": "Learn more", "url": "/hotspot-risk-assessment/",
+    },
+}
+
+
+def add_hotspot_section(text, lang):
+    """服務與專案頁：複製「碳權開發」那一段（標題區＋圖文區），改成熱點風險評估，放在「我們的碳權專案」前面。"""
+    if f'id="{HOTSPOT_ANCHOR}"' in text:
+        return text
+    a = text.find('id="Project-Development"')
+    b = text.find('id="Our-Project"')
+    if a < 0 or b < 0:
+        return text
+    par = re.compile(r'<div class="elementor-element elementor-element-\w+ e-flex e-con-boxed e-con e-parent"')
+    starts = [m.start() for m in par.finditer(text)]
+    s = max(x for x in starts if x < a)
+    e = max(x for x in starts if x < b)
+    block = text[s:e]
+    c = HOTSPOT_SECTION[lang]
+    block = block.replace('id="Project-Development"', f'id="{HOTSPOT_ANCHOR}"', 1)
+    block = re.sub(r'(<h2 class="elementor-heading-title[^>]*>)[^<]*(</h2>)', lambda m: m.group(1) + c["h2"] + m.group(2), block, count=1)
+    block = re.sub(r'<img [^>]*>', '<img loading="lazy" decoding="async" width="400" height="400" src="/wp-content/uploads/2026/12/hotspot-icon.png" class="attachment-large size-large" alt="">', block, count=1)
+    block = re.sub(r'(<div class="elementor-element elementor-element-\w+ elementor-widget elementor-widget-text-editor"[^>]*>\s*<div class="elementor-widget-container">).*?(</div>\s*</div>)',
+                   lambda m: m.group(1) + c["html"] + m.group(2), block, count=1, flags=re.S)
+    block = re.sub(r'(<a class="elementor-button elementor-button-link[^"]*" href=")[^"]*', lambda m: m.group(1) + c["url"], block, count=1)
+    block = re.sub(r'(<span class="elementor-button-text">)[^<]*', lambda m: m.group(1) + c["more"], block, count=1)
+    return text[:e] + block + text[e:]
+
+
 def add_submenu_en(text):
     """英文頁：有英文版的 submenu: services 頁面，放進 What We Do 下拉選單（含頁尾），排在 Our Project 前面。"""
     sub = re.compile(r'<li class="elementor-icon-list-item[^"]*">\s*<a href="(?:/what-we-do/)?#Our-Project">.*?</li>', re.S)  # 含服務頁內的頁內子選單
     for pg in PAGES:
         if pg["submenu"] == "services" and pg["en"]:
             label = html.escape(pg["en"]["menu"])
-            text = sub.sub(lambda m: re.sub(r'href="[^"]*"', f'href="/{pg["slug"]}/"', re.sub(
+            text = sub.sub(lambda m: re.sub(r'href="[^"]*"', f'href="/what-we-do/#{HOTSPOT_ANCHOR}"', re.sub(
                 r'(<span class="elementor-icon-list-text">)[^<]*', lambda s: s.group(1) + label, m.group(0)), count=1) + m.group(0), text)
     return text
 
@@ -457,6 +505,8 @@ def main():
         if f.parent.name == "home-2":  # 關於頁加回團隊區塊
             lang = "zh" if "zh_tw" in f.parts else "en"
             t2 = add_milestones(add_team(t2, lang), lang)
+        if f.parent.name == "what-we-do":  # 服務與專案頁加「熱點風險評估」段落
+            t2 = add_hotspot_section(t2, "zh" if "zh_tw" in f.parts else "en")
         if "zh_tw" in f.parts:
             t2 = add_menu(t2)
             # 自動翻譯（GTranslate）：原站在中文頁也把原文設成英文，Google 因此不翻中文內容。中文頁改成以繁中為原文。
