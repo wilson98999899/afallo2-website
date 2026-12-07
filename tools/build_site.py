@@ -329,7 +329,7 @@ COLLAPSE_JS = ("<script>(function(){var b=document.querySelector('.allo2-toggle'
                "var d=document.querySelectorAll('.allo2-sec');b.onclick=function(){var o=b.dataset.open!=='1';"
                "d.forEach(function(x){x.open=o});b.dataset.open=o?'1':'0';b.textContent=o?'全部收合':'全部展開'};"
                "function h(){if(!location.hash)return;var t=document.getElementById(decodeURIComponent(location.hash.slice(1)));"
-               "var p=t&&t.closest('.allo2-sec');if(p)p.open=true}h();addEventListener('hashchange',h)})();</script>")
+               "var p=t&&t.closest('.allo2-sec');if(p)p.open=true}h();addEventListener('hashchange',h);document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(a&&(a.getAttribute('href')||'').charAt(0)=='#')setTimeout(function(){h();var t=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(t)t.scrollIntoView()},0)})})();</script>")
 
 
 def collapse_sections(body):
@@ -337,7 +337,7 @@ def collapse_sections(body):
     parts = re.split(r"(?=<h2[ >])", body)
     out, n = [], 0
     for part in parts:
-        m = re.match(r"(<h2[^>]*>\s*\d+\.[^<]*(?:<[^/][^>]*>[^<]*</[^>]+>[^<]*)*</h2>)(.*)", part, re.S)
+        m = re.match(r"(<h2[^>]*>\s*(?:\d+\.|資料來源)[^<]*(?:<[^/][^>]*>[^<]*</[^>]+>[^<]*)*</h2>)(.*)", part, re.S)
         if m:
             n += 1
             out.append(f'<details class="allo2-sec"><summary>{m.group(1)}</summary>{m.group(2)}</details>')
