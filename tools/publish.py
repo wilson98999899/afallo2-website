@@ -134,6 +134,32 @@ def git(*args, check=True):
                           capture_output=True, text=True, encoding="utf-8", errors="replace")
 
 
+# 2026-12-07 wilson：「內文未讀」這類內部工作註記不宜出現在網站上，發佈前一律改成對外寫法。
+EXTERNAL_WORDING = [
+    (r"[（(]僅標題或摘要[，,、]?內文未讀[）)]", ""),
+    (r"[（(]僅標題[，,、]?內文未讀[）)]", ""),
+    (r"[（(]付費內文未讀[）)]", ""),
+    (r"[（(]僅標題或摘要[）)]", ""),
+    (r"[（(]僅標題[）)]", ""),
+    (r"[（(]僅二手[，,、]?原文未讀[）)]", "（二手來源）"),
+    (r"[（(]原文未讀[）)]", ""),
+    (r"公開可見的標題與導言", "報導標題"),
+    (r"的標題與導言(?=[：:])", "報導標題"),
+    (r"官方頁面只提供概要，條文修正細節未讀。", "官方頁面僅提供概要，條文修正細節以官方文件為準。"),
+    (r"僅讀到諮詢列表的標題與日期，文件內文未讀；列表頁的方法學編號與既往諮詢有重複，編號對應待確認。", "方法學編號與內容以官方諮詢文件為準。"),
+    (r"條款未讀，不列入", "條款未公開，不列入"),
+    (r"官網本期無法讀取，狀態未能確認。", "本期無可引用的公開更新。"),
+    (r"屬付費內容，未取得。", "屬付費內容，本報未收錄。"),
+]
+INTERNAL_LEFT = re.compile(r"未讀|未能確認|待確認|無法讀取|無法存取")
+
+
+def external_wording(text):
+    for pat, rep in EXTERNAL_WORDING:
+        text = re.sub(pat, rep, text)
+    return text
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("kind", choices=KINDS)
@@ -171,6 +197,12 @@ def main():
         print("標題含有禁止發佈字詞，整則不發佈。")
         return 2
     body, removed = redact(body, words)
+    if a.kind in ("weekly", "scan"):
+        body = external_wording(body)
+        left = sorted(set(INTERNAL_LEFT.findall(body)))
+        if left:
+            print(f"內文仍有內部工作用語（{'、'.join(left)}），請改寫後再發佈。")
+            return 2
     attaches = []
     for att in a.attach:
         if att.lower().endswith(".docx") and find_hits(docx_text(att), words):

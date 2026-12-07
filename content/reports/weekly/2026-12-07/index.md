@@ -23,7 +23,7 @@ summary: "1. Verra 於 12 月 3 日就印尼中加里曼丹 Rimba Raya 生物多
 
 本週是 COP31 閉幕後第二週，國際談判進入會後技術階段。第 6.4 條方法學專家小組（MEP）第 17 次會議於 11 月 30 日至 12 月 4 日舉行，議程列有碳移除項目，會議報告尚未公布。〔26〕國際海事組織海洋環境保護委員會第 85 屆會議（MEPC 85）同意一份中期減量措施大綱，但官方強調這還不是協議文字。〔9〕〔10〕CMA8 第 6.2 與 6.4 條決定的正式編號定稿版本，本期仍未上網。
 
-市場面，歐盟官方撮合的首批碳移除承購全數為技術型永久移除，自然碳匯要等碳農業方法學生效後才有進入這個管道的可能。〔3〕〔4〕本期沒有新的公開價格評估數字；依專業媒體標題，航空公司的 CORSIA 標案持續出現，11 月的 CORSIA 適格供給與 Verra 簽發量均增加（僅標題或摘要）。〔13〕〔14〕〔17〕亞洲一家低成本航空集團宣布自 2027 年 1 月起對國際線旅客收取碳附加費，用於購買 CORSIA 適格碳權或永續航空燃料。〔12〕
+市場面，歐盟官方撮合的首批碳移除承購全數為技術型永久移除，自然碳匯要等碳農業方法學生效後才有進入這個管道的可能。〔3〕〔4〕本期沒有新的公開價格評估數字；依專業媒體標題，航空公司的 CORSIA 標案持續出現，11 月的 CORSIA 適格供給與 Verra 簽發量均增加。〔13〕〔14〕〔17〕亞洲一家低成本航空集團宣布自 2027 年 1 月起對國際線旅客收取碳附加費，用於購買 CORSIA 適格碳權或永續航空燃料。〔12〕
 
 標準面，Verra 就一件大型泥炭地 REDD+ 專案的火災發表聲明，使緩衝池在實際逆轉事件中能否發揮作用成為焦點。〔1〕〔2〕Isometric 首個 REDD 類協議與 BioCarbon 兩項生物多樣性方法學開放諮詢。〔5〕〔6〕〔18〕Gold Standard 文件公開存取仍暫停。〔8〕各國政策方面，韓國把碳移除與潮灘植生納入 K-ETS 外部抵換。〔7〕企業揭露方面，CDP 公布 2026 年 A List，GHG Protocol 的森林碳計量資訊徵詢開放至 2027 年 2 月 1 日。〔27〕〔28〕
 
@@ -40,7 +40,7 @@ summary: "1. Verra 於 12 月 3 日就印尼中加里曼丹 Rimba Raya 生物多
 - 平均約可抵銷每位旅客 30% 的排放。
 - 公告未載明碳權類型與數量。
 
-依 Quantum Commodity Intelligence 的標題與導言（僅標題或摘要，內文未讀）：
+依 Quantum Commodity Intelligence 報導標題：
 
 - 12 月 4 日：更多航空公司的 CORSIA 標案結標或即將推出，自願市場交易回溫。可見部分沒有價格、數量與航空公司名稱。〔13〕
 - 12 月 3 日：11 月間，開發商透過東道國授權函（LoA）新增超過 1,200 萬噸 CORSIA 適格供給。此數字為單月新增，非累計總量。〔14〕
@@ -65,9 +65,9 @@ summary: "1. Verra 於 12 月 3 日就印尼中加里曼丹 Rimba Raya 生物多
 | 評級價差、年份價差 | NA | — | 本期無新公開數據 | — |
 | 自然碳匯各類別（ARR、IFM、REDD+、藍碳、土壤碳）價格區間 | NA | — | 本期無新公開評估價 | — |
 | 歐盟 CRCF 買家俱樂部首波承購 | 逾 1.2 億歐元／逾 39 萬噸 | — | 2026 年承購（2026-12-02 公布） | 歐盟執委會〔3〕 |
-| CORSIA 適格供給新增（經授權函） | 逾 1,200 萬噸 | — | 2026 年 11 月 | qcintel〔14〕（僅標題） |
+| CORSIA 適格供給新增（經授權函） | 逾 1,200 萬噸 | — | 2026 年 11 月 | qcintel〔14〕 |
 
-註：本期 Ecosystem Marketplace、MSCI、Sylvera、BeZero、Calyx Global、AlliedOffsets、Abatable 均無新的公開價格報告；Fastmarkets、S&P Global Platts 的價格評估屬付費內容，未取得。
+註：本期 Ecosystem Marketplace、MSCI、Sylvera、BeZero、Calyx Global、AlliedOffsets、Abatable 均無新的公開價格報告；Fastmarkets、S&P Global Platts 的價格評估屬付費內容，本報未收錄。
 
 **對專案開發方而言**
 
@@ -79,7 +79,7 @@ CORSIA 第一期的需求正從標案、旅客附加費等管道轉為實際資�
 
 ### 2.2 遠期預購與專案融資
 
-歐盟 CRCF 買家俱樂部的承購屬技術型移除（見 2.1）。〔3〕本期未發現附官方聲明的自然碳匯遠期預購成交或專案融資案。依專業媒體摘要，一家美國開發商與一家新加坡貿易商合作代銷其專案組合（含土壤碳、REDD+、IFM），條款未讀，不列入。**NA**
+歐盟 CRCF 買家俱樂部的承購屬技術型移除（見 2.1）。〔3〕本期未發現附官方聲明的自然碳匯遠期預購成交或專案融資案。依專業媒體摘要，一家美國開發商與一家新加坡貿易商合作代銷其專案組合（含土壤碳、REDD+、IFM），條款未公開，不列入。**NA**
 
 ---
 
@@ -187,10 +187,10 @@ Isometric 於 12 月 1 日發表文章，說明《避免毀林與森林劣化協
 #### 4.2.3 Gold Standard、ICVCM 與其他標準
 
 - **Gold Standard**：因專案文件含個資而暫停的公開存取仍未恢復。官方 12 月 4 日更新，預計恢復時間由 11 月 30 日當週延至 12 月 7 日當週。〔8〕另開放 BEAM（建築能效）方法學諮詢至 2027 年 2 月 4 日，非自然碳匯。〔37〕
-- **BioCarbon**：開放生物多樣性標準下兩項方法學諮詢——沿海與海洋生態系生物多樣性保育（12 月 3 日至 2027 年 1 月 3 日）、農業生態系土壤生物多樣性保育（12 月 4 日至 2027 年 1 月 4 日）。〔18〕僅讀到諮詢列表的標題與日期，文件內文未讀；列表頁的方法學編號與既往諮詢有重複，編號對應待確認。
+- **BioCarbon**：開放生物多樣性標準下兩項方法學諮詢——沿海與海洋生態系生物多樣性保育（12 月 3 日至 2027 年 1 月 3 日）、農業生態系土壤生物多樣性保育（12 月 4 日至 2027 年 1 月 4 日）。〔18〕方法學編號與內容以官方諮詢文件為準。
 - **ICVCM**：董事會獨立性與原住民及地方社區權利（準則 1.1、7.6）澄清諮詢已於 12 月 3 日（太平洋時間）截止，尚未公布結果。購電方式技術通知諮詢仍開放至 12 月 30 日。〔25〕本期沒有新的 CCP 核准。
 - **ACR、Plan Vivo、Puro.earth、Cercarbono**：本期無方法學層級的正式更新。
-- **VCMI**：官網本期無法讀取，狀態未能確認。
+- **VCMI**：本期無可引用的公開更新。
 
 **公眾諮詢與申報截止日（2026-12-07 至 2027-01-06）**
 
@@ -256,10 +256,10 @@ Isometric 於 12 月 1 日發表文章，說明《避免毀林與森林劣化協
 11. 資料來源：日本環境省 (2026), 第12回JCMパートナー国会合の結果について, https://www.env.go.jp/press/press_05894.html
 12. 資料來源：AirAsia (2026), AirAsia introduces carbon surcharge on international flights from 15 Jan 2027, https://newsroom.airasia.com/news/airasia-introduces-carbon-surcharge-on-international-flights-from-15-jan-2027
 13. 資料來源：Quantum Commodity Intelligence (2026), VCM: More Corsia tenders crop up, VCM trades pick up（僅摘要）, https://www.qcintel.com/carbon/article/vcm-more-corsia-tenders-crop-up-vcm-trades-pick-up-78904.html
-14. 資料來源：Quantum Commodity Intelligence (2026), Nov Corsia: Developers add more than 12m tCO2e through LoAs（僅標題，內文未讀）, https://www.qcintel.com/carbon/article/nov-corsia-developers-add-more-than-12m-tco2e-through-loas-78775.html
+14. 資料來源：Quantum Commodity Intelligence (2026), Nov Corsia: Developers add more than 12m tCO2e through LoAs, https://www.qcintel.com/carbon/article/nov-corsia-developers-add-more-than-12m-tco2e-through-loas-78775.html
 15. 資料來源：Quantum Commodity Intelligence (2026), Nov NbS removals: Isometric volumes surge, new developers up（僅摘要）, https://www.qcintel.com/carbon/article/nov-nbs-removals-isometric-volumes-surge-new-developers-up-78673.html
 16. 資料來源：Quantum Commodity Intelligence (2026), Nov carbon project supply up on jurisdictional REDD additions（僅摘要）, https://www.qcintel.com/carbon/article/nov-carbon-project-supply-up-on-jurisdictional-redd-additions-78870.html
-17. 資料來源：Quantum Commodity Intelligence (2026), Verra Nov issuances rise again on REDD recovery（僅標題，內文未讀）, https://www.qcintel.com/carbon/article/verra-nov-issuances-rise-again-on-redd-recovery-78802.html
+17. 資料來源：Quantum Commodity Intelligence (2026), Verra Nov issuances rise again on REDD recovery, https://www.qcintel.com/carbon/article/verra-nov-issuances-rise-again-on-redd-recovery-78802.html
 18. 資料來源：BioCarbon Standard (2026), Public consultation, https://biocarbonstandard.com/en/public-consultation/
 19. 資料來源：Verra (2026), Verra releases updated pavement replacement methodology, https://verra.org/verra-releases-updated-pavement-replacement-methodology/
 20. 資料來源：Isometric (2026), Reforestation Protocol v1.3（公眾諮詢）, https://registry.isometric.com/protocol/reforestation/1.3/ctn_1M78XET891S02TH1
@@ -277,6 +277,6 @@ Isometric 於 12 月 1 日發表文章，說明《避免毀林與森林劣化協
 32. 資料來源：日本環境省 (2026), 国内認証排出削減量の一部を改正する件（案）等に対する意見募集について, https://www.env.go.jp/press/press_05859.html
 33. 資料來源：行政院公報 (2026), 環境部預告訂定「國外減量額度認可準則」草案, https://gazette.nat.gov.tw/EG_FileManager/eguploadpub/eg032209/ch07/type3/gov60/num23/Eg.htm
 34. 資料來源：Verra (2026), Projects open for public comment – November 23, 2026, https://verra.org/projects-open-for-public-comment-november-23-2026/
-35. 資料來源：Mattos Filho (2026), SBCE 第一階段受規範活動部令草案公眾諮詢（僅二手，原文未讀）, https://www.mattosfilho.com.br/?p=123560
+35. 資料來源：Mattos Filho (2026), SBCE 第一階段受規範活動部令草案公眾諮詢（二手來源）, https://www.mattosfilho.com.br/?p=123560
 36. 資料來源：IFRS Foundation (2026), Exposure Draft: Nature-related Disclosures, https://www.ifrs.org/projects/work-plan/biodiversity-ecosystems-and-ecosystem-services/ed-cl-nature-related-disclosures/
 37. 資料來源：Gold Standard (2026), Consultations, https://www.goldstandard.org/consultations

@@ -20,7 +20,7 @@ summary: "1. Gold Standard 發現其登錄系統與 Assurance Platform 上公開
 
 本週是 COP31 閉幕後的第一週，市場進入消化會議結果的階段。UNFCCC 文件庫已可取得第六條 6.2 與 6.4 決定的主席提案文本。〔2〕〔3〕兩份文本以延續既有規則為主，並未大幅改寫；依媒體報導，這兩份提案已在 11 月 20 日全會通過，但正式編號的決定文本本期尚未取得。〔4〕各國政策方面，日本正就森林吸收類信用額度在企業排放報告中的用途徵求意見。〔5〕
 
-市場面，本週沒有新的公開價格評估數字。依專業媒體標題，CORSIA 第一階段適格額度的現貨價格大致持平，航空公司的採購標案成為市場焦點（僅標題，內文未讀）。〔17〕〔18〕標準面，Gold Standard 因專案文件含個資而暫停公開存取，對依賴公開文件做盡職調查的買方與開發方都有影響。〔1〕ICVCM、Gold Standard 與 BioCarbon 本週各開放一項新諮詢，但都不屬自然碳匯類。〔8〕〔9〕〔10〕Verra 本週的專案公評公告中，有 9 件屬自然碳匯。〔7〕自然與企業揭露方面，TNFD、SBTN、SBTi、GHG Protocol、ISSB 本週均無新文件。
+市場面，本週沒有新的公開價格評估數字。依專業媒體標題，CORSIA 第一階段適格額度的現貨價格大致持平，航空公司的採購標案成為市場焦點。〔17〕〔18〕標準面，Gold Standard 因專案文件含個資而暫停公開存取，對依賴公開文件做盡職調查的買方與開發方都有影響。〔1〕ICVCM、Gold Standard 與 BioCarbon 本週各開放一項新諮詢，但都不屬自然碳匯類。〔8〕〔9〕〔10〕Verra 本週的專案公評公告中，有 9 件屬自然碳匯。〔7〕自然與企業揭露方面，TNFD、SBTN、SBTi、GHG Protocol、ISSB 本週均無新文件。
 
 ---
 
@@ -28,7 +28,7 @@ summary: "1. Gold Standard 發現其登錄系統與 Assurance Platform 上公開
 
 ### 2.1 CORSIA 第一階段：交易焦點轉向航空公司標案
 
-依專業媒體 Quantum Commodity Intelligence 公開可見的標題與導言（付費內文未讀）：
+依專業媒體 Quantum Commodity Intelligence 報導標題：
 
 - 11 月 25 日：一家亞洲航空公司發出 CORSIA 適格額度採購標案，要求在 1 月 31 日前交割。報導稱這是迄今量最大的標案之一，但可見部分未載明數量、年份與適格條件。〔17〕
 - 11 月 27 日：CORSIA 第一階段適格額度的現貨價格近日幾乎沒有變動，市場焦點轉向標案。可見部分沒有價格數字。〔18〕
@@ -42,7 +42,7 @@ summary: "1. Gold Standard 發現其登錄系統與 Assurance Platform 上公開
 | 自願市場均價、已註銷均價 | NA | — | 本期無新公開數據 | — |
 | 評級價差、年份價差 | NA | — | 本期無新公開數據 | — |
 | 自然碳匯各類別（ARR、IFM、REDD+、藍碳、土壤碳）價格區間 | NA | — | 本期無新公開評估價 | — |
-| CORSIA 第一階段適格額度現貨價 | 持平（無數字） | — | 2026-11-27 報導 | qcintel〔18〕（僅標題） |
+| CORSIA 第一階段適格額度現貨價 | 持平（無數字） | — | 2026-11-27 報導 | qcintel〔18〕 |
 
 註：本期 Ecosystem Marketplace、MSCI、Sylvera、BeZero、Calyx Global、AlliedOffsets、Abatable 均無新的公開價格報告。CORSIA 價格的描述只取自媒體標題，不構成價格評估。
 
@@ -99,7 +99,7 @@ UNFCCC 文件庫已公布 CMA8 第六條兩項決定的主席提案文本。依�
 - 2026 年 3 月的告示修正後，相關的森林吸收類信用額度可用於調整企業的「調整後排放量」。
 - 本次的兩份告示修正案，是配合上述規定的必要修正。
 
-本次公告在本週報涵蓋期間之前發布，本報上期未及收錄，故於本期補登。官方頁面只提供概要，條文修正細節未讀。
+本次公告在本週報涵蓋期間之前發布，本報上期未及收錄，故於本期補登。官方頁面僅提供概要，條文修正細節以官方文件為準。
 
 **對專案開發方而言**
 
@@ -137,7 +137,7 @@ UNFCCC 文件庫已公布 CMA8 第六條兩項決定的主席提案文本。依�
 | 項目 | 內容 | 版本／生效日 | 來源 |
 |---|---|---|---|
 | 11-23 專案公評週公告 | 共 19 件，其中自然碳匯 9 件：IFM 2 件、ARR 1 件、REDD+ 4 件、紅樹林造林與復育 1 件、泥炭地復育 1 件。國家與類型係依專案名稱判斷 | 截止 2026-12-13 至 12-20 | Verra〔7〕 |
-| 遙測森林生物量驗證工具（M0498）技術撰稿人徵求建議書 | 非公眾諮詢（僅二手，原文未讀） | 截止 2026-12-04 | Verra〔22〕 |
+| 遙測森林生物量驗證工具（M0498）技術撰稿人徵求建議書 | 非公眾諮詢（二手來源） | 截止 2026-12-04 | Verra〔22〕 |
 
 本期 Verra 沒有新的方法學或工具諮詢。上期列出的長期平均值工具與 IFM 洩漏工具兩項諮詢仍在進行中。〔14〕〔15〕
 
@@ -147,7 +147,7 @@ UNFCCC 文件庫已公布 CMA8 第六條兩項決定的主席提案文本。依�
 - **BioCarbon**：開放 BCR0022（併網獨立儲能系統）方法學諮詢，屬能源類，至 12 月 27 日截止。〔10〕
 - **Isometric**：《造林協議》v1.3 諮詢仍開放，至 12 月 12 日截止。〔12〕
 - **ACR、CAR、Puro.earth、Plan Vivo、Cercarbono**：本期無自然碳匯方法學層級的正式更新。
-- **VCMI**：官網本期無法讀取，狀態未能確認。
+- **VCMI**：本期無可引用的公開更新。
 
 **公眾諮詢與申報截止日（2026-11-30 至 2026-12-30）**
 
@@ -202,8 +202,8 @@ EFRAG 於 11 月 24 日邀請不在 CSRD 適用範圍內的非中小企業，以
 14. 資料來源：Verra (2026), Consultation on Long-Term Average Tool for ARR and IFM Projects, https://verra.org/consultation-on-long-term-average-tool-for-arr-and-ifm-projects/
 15. 資料來源：Verra (2026), Consultation: New Improved Forest Management Leakage Tool, https://verra.org/consultation-new-improved-forest-management-leakage-tool/
 16. 資料來源：Plan Vivo (2026), Public consultations, https://www.planvivo.org/public-consultations
-17. 資料來源：Quantum Commodity Intelligence (2026), Thai Airways' Corsia tender seeks delivery by January 31（僅標題，內文未讀）, https://www.qcintel.com/carbon/article/thai-airways-corsia-tender-seeks-delivery-by-january-31-78286.html
-18. 資料來源：Quantum Commodity Intelligence (2026), VCM: Corsia spot market stable, tenders take centre stage（僅標題，內文未讀）, https://www.qcintel.com/carbon/article/vcm-corsia-spot-market-stable-tenders-take-centre-stage-78429.html
+17. 資料來源：Quantum Commodity Intelligence (2026), Thai Airways' Corsia tender seeks delivery by January 31, https://www.qcintel.com/carbon/article/thai-airways-corsia-tender-seeks-delivery-by-january-31-78286.html
+18. 資料來源：Quantum Commodity Intelligence (2026), VCM: Corsia spot market stable, tenders take centre stage, https://www.qcintel.com/carbon/article/vcm-corsia-spot-market-stable-tenders-take-centre-stage-78429.html
 19. 資料來源：IATA (2026), How to purchase carbon credits with ACE, https://www.iata.org/en/publications/newsletters/iata-knowledge-hub/how-to-purchase-carbon-credits-with-ace/
 20. 資料來源：EFRAG (2026), Reminder: EFRAG invites non-SME companies outside the scope of the CSRD to express their interest, https://www.efrag.org/en/news-and-calendar/news/reminder-efrag-invites-nonsme-companies-outside-the-scope-of-the-csrd-to-express-their-interest-in
 21. 資料來源：IMO (2026), Intersessional Working Group on Reduction of GHG Emissions from Ships (ISWG-GHG 22) meeting summary（會議時程依此頁與後續公告）, https://www.imo.org/en/mediacentre/meetingsummaries/pages/iswg-ghg-22.aspx

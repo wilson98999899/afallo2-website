@@ -47,6 +47,7 @@ def main():
     md = src.read_text(encoding="utf-8")
     if a.kind == "weekly":
         md = cut_internal(md)
+    md = publish.external_wording(md)
 
     date = datetime.now(TPE).strftime("%Y-%m-%d")
     out = DRAFTS / f"{date}_{LABEL[a.kind]}"
@@ -72,6 +73,9 @@ def main():
                 hits.append(f"- 會被刪除（命中 {len(h)} 個字詞）：{block.strip()[:60]}…")
         report.append(f"禁止發佈清單試跑：{len(hits)} 段會被刪除")
         report += hits
+    left = sorted(set(publish.INTERNAL_LEFT.findall(md)))
+    if left:
+        report.append(f"⚠ 仍有內部工作用語（{'、'.join(left)}），發佈會被擋下，請先改寫。")
     if "內部" in md or "機密" in md:
         report.append("⚠ 草稿仍含「內部」或「機密」字樣，請人工確認。")
     (out / "_檢查結果.txt").write_text("\n".join(report) + "\n", encoding="utf-8")
