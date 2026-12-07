@@ -583,11 +583,11 @@ def build_llms(base):
              "> 自然碳匯與碳權顧問：提供碳權顧問服務、自然碳匯專案開發、土地永續評估與熱點風險評估（TNFD「定位」階段）。"
              " AllO2 provides carbon consulting, nature-based carbon project development, land sustainability assessment and hotspot risk assessment.", "",
              "## 主要頁面 / Main pages"]
-    for path, name in [("/zh_tw/", "首頁"), ("/zh_tw/home-2/", "關於 AllO2（公司歷程、團隊、顧問）"),
+    for path, name in [("/zh_tw/", "首頁"), ("/zh_tw/about/", "關於 AllO2（公司歷程、團隊、顧問）"),
                        ("/zh_tw/what-we-do/", "服務與專案（顧問服務、碳權開發、熱點風險評估、我們的碳權專案）"),
                        ("/zh_tw/hotspot-risk-assessment/", "熱點風險評估報告"), ("/zh_tw/sustainability-in-action/", "永續實踐"),
                        ("/zh_tw/insights-and-news/", "觀點與動態"), ("/zh_tw/contact-us/", "聯繫我們"),
-                       ("/", "Home (English)"), ("/home-2/", "About AllO2"), ("/what-we-do/", "What We Do"),
+                       ("/", "Home (English)"), ("/about/", "About AllO2"), ("/what-we-do/", "What We Do"),
                        ("/hotspot-risk-assessment/", "Hotspot Risk Assessment"), ("/contact-us/", "Contact Us")]:
         if (OUT / path.strip("/") / "index.html").is_file() or path == "/":
             lines.append(f"- [{name}]({base}{path})")
@@ -598,10 +598,46 @@ def build_llms(base):
     (OUT / "llms.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+EN_HOME_TITLE = "AllO2 | Carbon Credit Advisory & Nature-Based Carbon Project Development in Asia"
+
+
+def rename_pages():
+    """關於頁 /home-2/ 改成 /about/；品牌名統一成 AllO2；英文首頁標題改成說得出業務的寫法。"""
+    for d in (OUT / "home-2", OUT / "zh_tw" / "home-2"):
+        if d.exists():
+            shutil.move(str(d), str(d.parent / "about"))
+    old = "/" + "home-2/"
+    for f in list(OUT.rglob("*.html")) + [OUT / "search-index.json"]:
+        if not f.exists():
+            continue
+        t = f.read_text(encoding="utf-8")
+        t2 = t.replace(old, "/about/").replace("All O2", "AllO2")
+        if f == OUT / "index.html":
+            t2 = re.sub(r"<title>[^<]*</title>", f"<title>{EN_HOME_TITLE}</title>", t2, 1)
+            t2 = re.sub(r'(<meta (?:property="og:title"|name="twitter:title") content=")[^"]*"',
+                        lambda m: m.group(1) + EN_HOME_TITLE + '"', t2)
+        if t2 != t:
+            f.write_text(t2, encoding="utf-8")
+
+
+def redirect_stubs(base):
+    """舊網址 /home-2/ 留一頁自動轉到 /about/，外部舊連結和搜尋結果不會變 404。"""
+    nf = OUT / "404.html"
+    nf.write_text(nf.read_text(encoding="utf-8").replace("/" + "home-2/", "/about/").replace("All O2", "AllO2"), encoding="utf-8")
+    for old, new in (("home-2", "/about/"), ("zh_tw/home-2", "/zh_tw/about/")):
+        stub = ('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Redirecting…</title>'
+                f'<link rel="canonical" href="{base}{new}"><meta name="robots" content="noindex, follow">'
+                f'<meta http-equiv="refresh" content="0; url={new}">'
+                f'<script>location.replace("{new}"+location.hash)</script></head>'
+                f'<body><a href="{new}">{base}{new}</a></body></html>')
+        write(OUT / old / "index.html", stub)
+
+
 def build_seo(template):
     """sitemap.xml、robots.txt、404 頁、絕對網址的 canonical；測試站全站 noindex，避免和正式站重複收錄。"""
     base = site_url()
     test = "clouding-media" in base
+    rename_pages()
     build_meta(base)
     build_llms(base)
     urls = []
@@ -636,6 +672,7 @@ def build_seo(template):
               '<h1>找不到這個頁面 / Page not found</h1><p>網址可能已經變更。請回<a href="/zh_tw/">首頁</a>，或用<a href="/zh_tw/search/">站內搜尋</a>。</p>'
               '<p>This page may have moved. Go to the <a href="/">home page</a> or <a href="/search/">search</a>.</p>')
     write(OUT / "404.html", nf.replace("<head>", '<head><meta name="robots" content="noindex">', 1))
+    redirect_stubs(base)
     return len(urls)
 
 
