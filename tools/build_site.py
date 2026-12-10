@@ -731,11 +731,27 @@ def page_lastmod(path):
     return out if re.match(r"^\d{4}-\d{2}-\d{2}$", out) else ""
 
 
+def normalize_links():
+    """2026-12-10：全站連結統一寫法，避免 Google 把同一頁的不同寫法當成「替代頁面」。
+    1. 原站分頁頁面的 href="\\/…"（多了反斜線，瀏覽器會解讀錯誤）改成 href="/…"
+    2. 站內網址的百分比編碼一律大寫（%e3 → %E3），和 canonical、sitemap 一致"""
+    up = lambda m: re.sub(r"%[0-9a-f]{2}", lambda e: e.group(0).upper(), m.group(0))
+    for f in OUT.rglob("*.html"):
+        if f.relative_to(OUT).parts[0] in ("wp-content", "wp-includes"):
+            continue
+        t = f.read_text(encoding="utf-8")
+        t2 = t.replace('href="' + chr(92) + '/', 'href="/')
+        t2 = re.sub(r'(?:href|content)="(?:https://afallo2\.com)?/[^"]*%[^"]*"', up, t2)
+        if t2 != t:
+            f.write_text(t2, encoding="utf-8")
+
+
 def build_seo(template):
     """sitemap.xml、robots.txt、404 頁、絕對網址的 canonical；測試站全站 noindex，避免和正式站重複收錄。"""
     base = site_url()
     test = "clouding-media" in base
     rename_pages()
+    normalize_links()
     build_meta(base)
     build_llms(base)
     urls = []
