@@ -23,7 +23,7 @@
    標題含有字詞則整則不發佈。.docx 附件含有字詞就不附上。
    刪除後若沒有剩下內容，整則不發佈。
 3. 刪除後再檢查一次，確定沒有任何字詞，才提交並推送到目前所在的分支
-   （試放期間為 clouding-media-site 的 allo2-trial；正式站為 main），
+   （本機設有 prod 時推到 prod，也就是正式站 afallo2-website 的 allo2-static），
    網站約 2 分鐘後更新。
 4. 找不到清單：不發佈，結束碼為 2，避免漏網。
 """
@@ -250,22 +250,21 @@ def main():
 
     # 3. 提交並推送
     branch = git("rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
-    git("fetch", "origin", branch)
+    # 2026-12-10：clouding-media.com 已換回自己的網站，報告只發到正式站 afallo2.com。
+    # 本機設有 prod（afallo2-website）就只推 prod，不再推 origin（clouding-media-site），避免蓋掉測試站。
+    remote = "prod" if git("remote", "get-url", "prod", check=False).returncode == 0 else "origin"
+    git("fetch", remote, branch)
     git("add", str(rel))
     msg = f"{label}：{date}"
     git("-c", "user.name=wilson98999899",
         "-c", "user.email=280741823+wilson98999899@users.noreply.github.com",
         "commit", "-m", msg)
-    r = git("pull", "--rebase", "origin", branch, check=False)
+    r = git("pull", "--rebase", remote, branch, check=False)
     if r.returncode != 0:
         print(r.stderr)
         return 1
-    git("push", "origin", f"HEAD:{branch}")
-    # 2026-12-07 起：clouding-media.com 是測試站（origin），afallo2.com 是正式站（prod）；報告兩邊都上。
-    if git("remote", "get-url", "prod", check=False).returncode == 0:
-        git("push", "prod", f"HEAD:{branch}")
-        print("已同步推送到正式站（afallo2.com）。")
-    print(f"已推送到 {branch}，網站約 2 分鐘後更新。")
+    git("push", remote, f"HEAD:{branch}")
+    print(f"已推送到 {remote}/{branch}，網站約 2 分鐘後更新。")
     return 0
 
 
