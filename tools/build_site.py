@@ -709,6 +709,28 @@ def redirect_stubs(base):
         write(OUT / old / "index.html", stub)
 
 
+def page_lastmod(path):
+    """2026-12-10：sitemap 每頁加上最後修改日（取自該頁原始檔的 git 紀錄），讓 Google 知道哪些頁面更新了、優先重新抓取。"""
+    import subprocess
+    rel = path.strip("/")
+    zh = rel.startswith("zh_tw")
+    bare = rel[len("zh_tw"):].strip("/") if zh else rel
+    srcs = [(SITE / (rel.replace("about", "home-2", 1) if bare == "about" else rel) / "index.html")]
+    if bare:
+        srcs.append(ROOT / "content" / "pages" / bare.split("/")[0])
+    if bare.startswith("reports"):
+        srcs.append(CONTENT / bare[len("reports"):].strip("/") if bare != "reports" else CONTENT)
+    srcs = [str(x) for x in srcs if x.exists()]
+    if not srcs:
+        return ""
+    try:
+        out = subprocess.run(["git", "log", "-1", "--format=%cs", "--"] + srcs, cwd=ROOT,
+                             capture_output=True, text=True, timeout=30).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    return out if re.match(r"^\d{4}-\d{2}-\d{2}$", out) else ""
+
+
 def build_seo(template):
     """sitemap.xml、robots.txt、404 頁、絕對網址的 canonical；測試站全站 noindex，避免和正式站重複收錄。"""
     base = site_url()
@@ -740,7 +762,8 @@ def build_seo(template):
         if re.search(r'<meta name="robots" content="[^"]*noindex', t2):
             continue
         m = re.search(r"/reports/\w+/(\d{4}-\d{2}-\d{2})/$", path)
-        lastmod = f"<lastmod>{m.group(1)}</lastmod>" if m else ""
+        d = m.group(1) if m else page_lastmod(path)
+        lastmod = f"<lastmod>{d}</lastmod>" if d else ""
         urls.append(f"<url><loc>{base}{urllib.parse.quote(path)}</loc>{lastmod}</url>")
     xml = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
            + "\n".join(urls) + "\n</urlset>\n")
