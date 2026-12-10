@@ -724,10 +724,21 @@ def build_seo(template):
             continue
         t = f.read_text(encoding="utf-8")
         t2 = re.sub(r'(<link rel="canonical" href=")/', lambda m: m.group(1) + base + "/", t)
+        own = base + urllib.parse.quote(path)
+        # 2026-12-10：canonical 的百分比編碼統一成大寫，和 sitemap 一致
+        t2 = re.sub(r'(<link rel="canonical" href=")([^"]*)"',
+                    lambda m: m.group(1) + (own if urllib.parse.unquote(m.group(2)) == urllib.parse.unquote(own) else m.group(2)) + '"', t2)
         if test and 'name="robots" content="noindex' not in t2:
             t2 = t2.replace("<head>", '<head><meta name="robots" content="noindex, nofollow">', 1)
         if t2 != t:
             f.write_text(t2, encoding="utf-8")
+        # 2026-12-10：canonical 指向別頁的（日期彙整頁、/Insights/、/SDGs/ 等舊網址）不列入 sitemap，
+        # 否則 Search Console 會回報「替代頁面（有適當的標準標記）」
+        cm = re.search(r'<link rel="canonical" href="([^"]*)"', t2)
+        if cm and urllib.parse.unquote(cm.group(1)) != urllib.parse.unquote(own):
+            continue
+        if re.search(r'<meta name="robots" content="[^"]*noindex', t2):
+            continue
         m = re.search(r"/reports/\w+/(\d{4}-\d{2}-\d{2})/$", path)
         lastmod = f"<lastmod>{m.group(1)}</lastmod>" if m else ""
         urls.append(f"<url><loc>{base}{urllib.parse.quote(path)}</loc>{lastmod}</url>")
