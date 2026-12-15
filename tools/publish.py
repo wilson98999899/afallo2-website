@@ -66,6 +66,7 @@ def docx_text(path):
     try:
         with zipfile.ZipFile(path) as z:
             xml = z.read("word/document.xml").decode("utf-8", "ignore")
+        xml = re.sub(r"</w:p>", "\n", xml)  # 每段一行，檢查時才能列出段落位置
         return re.sub(r"<[^>]+>", "", xml)
     except Exception:
         return ""
@@ -153,6 +154,27 @@ EXTERNAL_WORDING = [
 ]
 INTERNAL_LEFT = re.compile(r"未讀|未能確認|待確認|無法讀取|無法存取")
 
+# 2026-12-15 wilson：週報帶著「（原文未寫單位）（譯自原文）（依媒體報導）（僅摘要）**NA**」
+# 這類內部研究筆記用語上了正式站。以後命中任何一條就拒絕發佈並列出行號，
+# 不自動刪除，因為需要人改寫成對外新聞摘要語氣。
+EDITORIAL_NOTES = [
+    (r"[（(][^（）()]*(原文|譯自|未寫|未註明|未載明|未標|待查|待補|待確認|未確認|查無|不確定|僅摘要|僅見|僅讀|只讀|付費|二手|媒體報導|公開報導|媒體摘要|推算|為準|上期已列|補登|TODO|編按|備註)[^（）()]*[）)]", "括號內的編輯／翻譯／來源可信度註記"),
+    (r"\*\*NA\*\*|\|\s*NA\s*\||\bTBD\b|\bTODO\b|XX", "NA／TODO 等內部標記"),
+    (r"本期未發現|本期無新公開|本期沒有新的公開|未取得|尚未取得|本報推算|此為本報|兩者並列|說法並列|本報不作判斷|以[^，。；\n]{0,15}為準|較穩妥|未及收錄|於本期補登|需另行查證|本期無可引用|報導未說明|摘要未揭露|未經[^，。]{0,10}核對", "交代查證過程或資料缺漏的句子"),
+    (r"(?i)qcintel|Quantum Commodity", "引用 qcintel（付費來源，不得在網站引用）"),
+    (r"^\s*\d+\.\s*資料來源：", "資料來源清單每筆前多餘的「資料來源：」"),
+]
+
+
+def editorial_hits(text):
+    """回傳 [(行號, 說明, 該行前 60 字)]，供 make_draft 與 publish 共用。"""
+    hits = []
+    for i, line in enumerate(text.splitlines(), 1):
+        for pat, why in EDITORIAL_NOTES:
+            if re.search(pat, line):
+                hits.append((i, why, line.strip()[:60]))
+    return hits
+
 
 def external_wording(text):
     for pat, rep in EXTERNAL_WORDING:
@@ -203,6 +225,20 @@ def main():
         if left:
             print(f"內文仍有內部工作用語（{'、'.join(left)}），請改寫後再發佈。")
             return 2
+        notes = editorial_hits(body)
+        if notes:
+            print(f"內文仍有 {len(notes)} 處編輯註記或內部筆記用語，不發佈。請改寫後再發佈：")
+            for n, why, txt in notes:
+                print(f"  第 {n} 行（{why}）：{txt}")
+            return 2
+    for att in a.attach:
+        if a.kind in ("weekly", "scan") and att.lower().endswith(".docx"):
+            notes = editorial_hits(docx_text(att))
+            if notes:
+                print(f"附件 {Path(att).name} 仍有 {len(notes)} 處編輯註記，不發佈。請先產生公開版 Word 檔：")
+                for n, why, txt in notes[:30]:
+                    print(f"  第 {n} 段（{why}）：{txt}")
+                return 2
     attaches = []
     for att in a.attach:
         if att.lower().endswith(".docx") and find_hits(docx_text(att), words):

@@ -76,6 +76,14 @@ def main():
     left = sorted(set(publish.INTERNAL_LEFT.findall(md)))
     if left:
         report.append(f"⚠ 仍有內部工作用語（{'、'.join(left)}），發佈會被擋下，請先改寫。")
+    notes = publish.editorial_hits(md)
+    if notes:
+        report.append(f"⚠ 編輯註記／內部筆記用語 {len(notes)} 處，發佈會被擋下，請改寫成對外新聞摘要語氣：")
+        report += [f"- 第 {n} 行（{why}）：{txt}" for n, why, txt in notes]
+    if a.docx:
+        dnotes = publish.editorial_hits(publish.docx_text(a.docx))
+        if dnotes:
+            report.append(f"⚠ Word 檔仍有 {len(dnotes)} 處編輯註記，不能直接當附件，需另產公開版 Word。")
     if "內部" in md or "機密" in md:
         report.append("⚠ 草稿仍含「內部」或「機密」字樣，請人工確認。")
     (out / "_檢查結果.txt").write_text("\n".join(report) + "\n", encoding="utf-8")
