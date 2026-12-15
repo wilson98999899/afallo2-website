@@ -46,6 +46,9 @@ CSS = """
 .allo2-reports .tabs a{margin-right:20px;font-weight:600}
 .allo2-reports a{word-break:break-word;color:#0b6fa8;text-decoration:underline}
 .allo2-reports li:target{background:#fff6d6}
+.allo2-reports sup.cite{font-size:.68em;line-height:0;vertical-align:super;margin-left:1px;white-space:nowrap;color:#0b6fa8}
+.allo2-reports sup.cite a{text-decoration:none;word-break:normal}
+.allo2-reports sup.cite a:hover{text-decoration:underline}
 </style>
 """
 
@@ -461,7 +464,12 @@ def link_sources(body):
                 n[0] += 1
                 return f'<li id="ref-{n[0]}"'
             tail = tail[:s] + re.sub(r"<li(?=>)", li, tail[s:e]) + tail[e:]
-        head = CITE.sub(lambda m: f'<a href="#ref-{m.group(1)}">〔{m.group(1)}〕</a>', head)
+        # 2026-12-15 wilson：引註編號縮小成上標；連續引註合併為 [1,2,3] 一組
+        def cites(m):
+            nums = CITE.findall(m.group(0))
+            links = ",".join(f'<a href="#ref-{n}">{n}</a>' for n in nums)
+            return f'<sup class="cite">[{links}]</sup>'
+        head = re.sub(r"(?:〔\d+〕)+", cites, head)
         body = head + tail
     return body
 
