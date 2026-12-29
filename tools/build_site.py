@@ -579,6 +579,7 @@ def fix_rankmath_ld(block, base, title=""):
 def build_meta(base):
     import json
     n = 0
+    seo = report_seo()
     for f in OUT.rglob("index.html"):
         rel = f.parent.relative_to(OUT).as_posix()
         path = "/" if rel == "." else f"/{rel}/"
@@ -608,6 +609,8 @@ def build_meta(base):
             title = html.unescape(re.sub(r"<[^>]+>", "", h1.group(1))) if h1 else ""
             desc = re.sub(r"^" + re.escape(title) + r"\s*", "", text)
             desc = re.sub(r"^(市場週報|碳市場掃描)｜\d{4}-\d{2}-\d{2}\s*", "", desc)[:150]
+            if path in seo:
+                desc = seo[path]["description"]
             t2 = re.sub(r'(<meta (?:name="description"|property="og:description"|name="twitter:description") content=")[^"]*',
                         lambda mm: mm.group(1) + html.escape(desc), t2)
             if 'name="description"' not in t2:
@@ -712,9 +715,47 @@ def seo_titles():
     return json.loads(SEO_FILE.read_text(encoding="utf-8"))["titles"] if SEO_FILE.is_file() else {}
 
 
+def report_seo():
+    """週報與掃描的搜尋標題、描述。content/seo.json 有寫的優先；沒寫的新一期，自動用「碳權市場週報 年 第 N 週」和 summary。"""
+    out = {}
+    for kind, label in (("weekly", "碳權市場週報"), ("scan", "碳市場掃描")):
+        for it in load(kind):
+            m = re.search(r"(\d{4})\D+?(\d{1,2})", it["title"])
+            title = f"{label} {m.group(1)} 第 {int(m.group(2))} 週｜{BRAND}" if m else f'{it["title"]}｜{BRAND}'
+            desc = it["summary"]
+            if not desc or re.match(r"(涵蓋|掃描)期間", desc):  # 只寫日期的 summary 不當描述
+                desc = f'{it["date"]} {label}，整理國際碳市場、碳權標準與各國法規的最新變化。'
+            out[f'/zh_tw/reports/{kind}/{it["slug"]}/'] = {"title": title, "description": desc}
+    return {**out, **seo_titles()}
+
+
+# 週報與掃描文末的延伸閱讀（網站既有文章）
+READ_MORE = [("what-are-carbon-credits-really-sellingunderstanding-carbon-credit-types-and-market-trends", "碳信用到底在「賣」什麼？看懂碳信用類型的差異與市場趨勢"),
+             ("who-ensures-carbon-credit-quality-a-practical-guide-to-independent-crediting-programmes-in-the-voluntary-carbon-market", "碳信用的品質誰來把關？看懂「獨立碳信用標準」"),
+             ("unlocking-the-vcm-maze-an-overview-of-key-players-and-mechanisms-in-the-voluntary-carbon-market", "解鎖 VCM 迷宮：自願性碳市場的關鍵參與者與機制")]
+RELATED = '<div class="elementor-element elementor-element-058d78a '  # 文章頁「你可能也喜歡」區塊
+
+
+def service_box(zh):
+    """文章、週報與掃描文末的服務連結。"""
+    p = "/zh_tw" if zh else ""
+
+    def a(href, name):
+        return f'<a href="{p}{href}" style="color:#0b6fa8;text-decoration:underline">{name}</a>'
+    s = [a("/what-we-do/#Consulting-Services", "顧問服務" if zh else "consulting services"),
+         a("/what-we-do/#Project-Development", "碳權開發" if zh else "carbon project development"),
+         a("/hotspot-risk-assessment/", "熱點風險評估" if zh else "hotspot risk assessment")]
+    text = (f"想進一步了解碳權規劃或自然碳匯專案？AllO2 奧森氧國際提供{s[0]}、{s[1]}與{s[2]}。" if zh else
+            f"Exploring carbon credits or nature-based carbon projects? AllO2 offers {s[0]}, {s[1]} and {s[2]}.")
+    return ('<div class="allo2-cta" style="max-width:1140px;width:calc(100% - 40px);box-sizing:border-box;margin:32px auto;padding:24px 28px;'
+            'background:#f1f7fb;border-radius:16px;font-size:17px;line-height:1.8;color:#333">'
+            f'<p style="margin:0 0 16px">{text}</p><a href="{p}/contact-us/" style="display:inline-block;padding:8px 26px;'
+            f'border-radius:24px;background:#0b5ea8;color:#fff;font-weight:600;text-decoration:none">{"聯繫我們" if zh else "Contact Us"}</a></div>')
+
+
 def fix_articles():
     """2026-12-29 搜尋曝光下滑後的改善：文章標題與描述（content/seo.json）、段落標題改用 H2、空白影片頁不收錄。"""
-    for path, seo in seo_titles().items():
+    for path, seo in report_seo().items():
         f = OUT / path.strip("/") / "index.html"
         if not f.is_file():
             raise SystemExit(f"content/seo.json 找不到頁面：{path}")
@@ -724,6 +765,8 @@ def fix_articles():
         t = re.sub(r'(<meta (?:property="og:title"|name="twitter:title") content=")[^"]*"', lambda m: m.group(1) + title + '"', t)
         t = re.sub(r'(<meta (?:name="description"|property="og:description"|name="twitter:description") content=")[^"]*"',
                    lambda m: m.group(1) + desc + '"', t)
+        if 'name="description"' not in t:
+            t = t.replace("</head>", f'<meta name="description" content="{desc}"/></head>', 1)
         f.write_text(t, encoding="utf-8")
     for f in OUT.rglob("index.html"):
         t = f.read_text(encoding="utf-8")
@@ -732,9 +775,15 @@ def fix_articles():
         t2 = SECTION_P.sub(lambda m: '<h2 class="wp-block-paragraph" style="font:inherit;color:inherit;letter-spacing:inherit;'
                                      f'text-transform:none;margin:0 0 20px">{m.group(1)}</h2>', t2)
         # 沒有標題的影片頁只有一支重複的影片，頁面保留、不讓搜尋引擎收錄
-        if "film" in f.relative_to(OUT).parts and re.search(r"<title>\s*-[^<]*</title>", t2):
+        # 影片分類頁列出的其實是文章，和「觀點與動態」重複，也不收錄
+        parts = f.relative_to(OUT).parts
+        if "film" in parts and (re.search(r"<title>\s*-[^<]*</title>", t2) or "category" in parts):
             t2 = re.sub(r'<meta name="robots"[^>]*>', "", t2)
             t2 = t2.replace("<head>", '<head><meta name="robots" content="noindex, follow">', 1)
+        if '"BlogPosting"' in t2:
+            if t2.count(RELATED) != 1:
+                raise SystemExit(f"文章找不到放服務連結的位置：{f}")
+            t2 = t2.replace(RELATED, service_box("zh_tw" in parts) + RELATED, 1)
         if t2 != t:
             f.write_text(t2, encoding="utf-8")
 
@@ -865,6 +914,8 @@ def main():
                     dst.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy(extra, dst)
             inner = (f'{tabs()}<h1>{html.escape(it["title"])}</h1><p class="meta">{label}｜{it["date"]}</p>{body}'
+                     '<h2>延伸閱讀</h2><ul>' + "".join(f'<li><a href="/zh_tw/{s}/">{html.escape(n)}</a></li>' for s, n in READ_MORE) + "</ul>"
+                     + service_box(True) +
                      f'<p><a href="/zh_tw/reports/{kind}/">← 回{label}列表</a></p>')
             write(OUT / url.strip("/") / "index.html", page(template, it["title"], inner))
             lis.append(f'<li><a href="{url}">{html.escape(it["title"])}</a><div class="meta">{it["date"]}</div>'
