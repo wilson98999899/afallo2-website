@@ -55,6 +55,78 @@
     "/zh_tw/the-30-year-evolution-of-the-voluntary-carbon-market-from-an-interim-measure-to-a-global-mainstream：【part-3-mainstreaming-the-market】2017-present/": {
       "title": "自願性碳市場的三十年進化史 Part 3：市場主流化（2017–現今）｜奧森氧國際",
       "description": "2017 年後，自願性碳市場隨著巴黎協定與永續發展目標的推動逐步邁向主流。了解市場規模的成長、參與者的多元化，以及治理與監管機制的強化。"
+    },
+    "/zh_tw/reports/": {
+      "title": "碳市場情報：碳權市場週報與碳市場掃描｜奧森氧國際",
+      "description": "每週整理國際碳市場、碳權標準與各國法規的公開資訊，包含碳權市場週報與碳市場掃描。"
+    },
+    "/zh_tw/reports/weekly/": {
+      "title": "碳權市場週報：每週國際碳市場與法規重點｜奧森氧國際",
+      "description": "每週整理自願型碳權市場、碳信用標準更新、各國碳定價政策與企業動態，掌握國際碳市場的重要變化。"
+    },
+    "/zh_tw/reports/scan/": {
+      "title": "碳市場掃描：碳權標準與各國法規更新｜奧森氧國際",
+      "description": "每週掃描碳權標準與方法學、完整性標籤、各國法規與企業揭露的最新變化，並附上官方來源連結。"
+    },
+    "/zh_tw/reports/weekly/2026-12-04/": {
+      "title": "碳權市場週報 2026 第 49 週：COP31 第六條決定、日本森林額度｜奧森氧國際",
+      "description": "COP31 第六條 6.2 與 6.4 決定的提案文本公布，日本就森林吸收類信用額度用於企業排放報告徵求意見，Gold Standard 因公開文件含個人資料暫停公開存取。"
+    },
+    "/zh_tw/reports/weekly/2026-12-07/": {
+      "title": "碳權市場週報 2026 第 50 週：歐盟碳移除承購、韓國藍碳方法學｜奧森氧國際",
+      "description": "歐盟碳移除買家俱樂部首波承購逾 1.2 億歐元，韓國 K-ETS 首度納入潮灘植生藍碳方法學，Verra 就印尼 Rimba Raya REDD+ 專案野火發表聲明。"
+    },
+    "/zh_tw/reports/weekly/2026-12-15/": {
+      "title": "碳權市場週報 2026 第 51 週：歐盟 ETS 修法、藍碳方法學｜奧森氧國際",
+      "description": "歐洲議會環境委員會通過 ETS 修法立場，把 2036 至 2040 年可用的國際碳信用降為 1.4 億單位；Plan Vivo 核准沿海藍碳方法學 PM003；Verra 更新 REDD 模組與 IFM 方法學。"
+    },
+    "/zh_tw/reports/weekly/2026-12-21/": {
+      "title": "碳權市場週報 2026 第 52 週：Verra 造林方法學、CCP 標籤｜奧森氧國際",
+      "description": "Verra 就造林方法學 VM0047 開放修訂諮詢，並更正土壤碳方法學 VM0042；Gold Standard 五項方法學新版取得 CCP 標籤；巴西就排放抵換計畫草案徵求意見。"
+    },
+    "/zh_tw/reports/weekly/2026-12-28/": {
+      "title": "碳權市場週報 2026 第 53 週：臺灣碳權交易所、CBAM、CCP｜奧森氧國際",
+      "description": "環境部委託臺灣碳權交易所辦理減量額度交易與拍賣，歐盟 CBAM 過渡期申報入口將於 2027 年 1 月 4 日關閉，ICVCM 更新碳權類別評估狀態表。"
+    },
+    "/zh_tw/reports/scan/2026-12-21/": {
+      "title": "碳市場掃描 2026-W52：Verra 方法學修訂、歐盟碳農業認證｜奧森氧國際",
+      "description": "Verra 造林方法學 VM0047 開放修訂諮詢，Gold Standard 五項方法學新版取得 CCP 標籤，歐盟碳農業認證方法學於 12 月 17 日生效。"
+    },
+    "/zh_tw/reports/scan/2026-12-28/": {
+      "title": "碳市場掃描 2026-W53：臺灣排放交易試行、歐盟 CBAM｜奧森氧國際",
+      "description": "臺灣總量管制排放交易試行計畫啟動，環境部委託臺灣碳權交易所辦理減量額度交易與拍賣，歐盟 CBAM 過渡期申報入口將於 2027 年 1 月 4 日關閉。"
+    },
+    "/zh_tw/category/insights/": {
+      "title": "碳市場觀點與文章｜奧森氧國際",
+      "description": "AllO2 奧森氧國際的碳市場文章，主題包含碳信用類型、獨立碳信用標準、自願性碳市場的參與者與發展歷程，以及自然碳匯。"
+    },
+    "/zh_tw/category/insights/page/2/": {
+      "title": "碳市場觀點與文章（第 2 頁）｜奧森氧國際",
+      "description": "AllO2 奧森氧國際的碳市場與自然碳匯文章，第 2 頁。"
+    },
+    "/zh_tw/category/insights/latest-updates/": {
+      "title": "最新文章：碳市場與自然碳匯｜奧森氧國際",
+      "description": "AllO2 奧森氧國際最新發布的碳市場與自然碳匯文章。"
+    },
+    "/zh_tw/category/insights/unique-insights/": {
+      "title": "獨特觀點：碳信用與自願性碳市場｜奧森氧國際",
+      "description": "AllO2 奧森氧國際的獨特觀點文章，解析碳信用標準、自願性碳市場的參與者與三十年發展歷程。"
+    },
+    "/zh_tw/category/insights/unique-insights/page/2/": {
+      "title": "獨特觀點：碳信用與自願性碳市場（第 2 頁）｜奧森氧國際",
+      "description": "AllO2 奧森氧國際的獨特觀點文章，第 2 頁。"
+    },
+    "/zh_tw/film/journal-1/": {
+      "title": "結合科技與在地行動，為森林重現生機｜奧森氧國際",
+      "description": "AllO2 在緬甸東南部的巴谷山區，結合遙測技術與社區參與推動造林行動，從衛星影像分析到種下樹苗，讓森林重現生機。"
+    },
+    "/zh_tw/film/sdgs-1/": {
+      "title": "公平行動：透過性別包容設計氣候解決方案｜奧森氧國際",
+      "description": "以緬甸的碳專案社區為背景，展現女性在農業、森林管理與社區決策中的關鍵角色，以及性別平等與碳專案品質的關係。"
+    },
+    "/zh_tw/film/myanmar-through-our-eyes-緬甸印象/": {
+      "title": "緬甸印象：認識緬甸與自然碳匯｜奧森氧國際",
+      "description": "認識緬甸，AllO2 進駐的第一個國家，以及自然碳匯如何結合土地永續利用、生物多樣性復育與在地社區共創發展。"
     }
   }
 }
