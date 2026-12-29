@@ -703,6 +703,42 @@ def rename_pages():
             f.write_text(t2, encoding="utf-8")
 
 
+SEO_FILE = ROOT / "content" / "seo.json"
+SECTION_P = re.compile(r'<p class="wp-block-paragraph">\s*(<strong>\s*<mark[^>]*>[^<]{4,140}</mark>\s*</strong>)\s*</p>')
+
+
+def seo_titles():
+    import json
+    return json.loads(SEO_FILE.read_text(encoding="utf-8"))["titles"] if SEO_FILE.is_file() else {}
+
+
+def fix_articles():
+    """2026-12-29 搜尋曝光下滑後的改善：文章標題與描述（content/seo.json）、段落標題改用 H2、空白影片頁不收錄。"""
+    for path, seo in seo_titles().items():
+        f = OUT / path.strip("/") / "index.html"
+        if not f.is_file():
+            raise SystemExit(f"content/seo.json 找不到頁面：{path}")
+        t = f.read_text(encoding="utf-8")
+        title, desc = (html.escape(seo[k], quote=True) for k in ("title", "description"))
+        t = re.sub(r"<title>.*?</title>", lambda m: f"<title>{title}</title>", t, count=1, flags=re.S)
+        t = re.sub(r'(<meta (?:property="og:title"|name="twitter:title") content=")[^"]*"', lambda m: m.group(1) + title + '"', t)
+        t = re.sub(r'(<meta (?:name="description"|property="og:description"|name="twitter:description") content=")[^"]*"',
+                   lambda m: m.group(1) + desc + '"', t)
+        f.write_text(t, encoding="utf-8")
+    for f in OUT.rglob("index.html"):
+        t = f.read_text(encoding="utf-8")
+        t2 = t.replace("”?Understanding", "”? Understanding")
+        # 文章的段落標題原本只是粗體字，改成 H2，外觀維持不變
+        t2 = SECTION_P.sub(lambda m: '<h2 class="wp-block-paragraph" style="font:inherit;color:inherit;letter-spacing:inherit;'
+                                     f'text-transform:none;margin:0 0 20px">{m.group(1)}</h2>', t2)
+        # 沒有標題的影片頁只有一支重複的影片，頁面保留、不讓搜尋引擎收錄
+        if "film" in f.relative_to(OUT).parts and re.search(r"<title>\s*-[^<]*</title>", t2):
+            t2 = re.sub(r'<meta name="robots"[^>]*>', "", t2)
+            t2 = t2.replace("<head>", '<head><meta name="robots" content="noindex, follow">', 1)
+        if t2 != t:
+            f.write_text(t2, encoding="utf-8")
+
+
 def redirect_stubs(base):
     """舊網址 /home-2/ 留一頁自動轉到 /about/，外部舊連結和搜尋結果不會變 404。"""
     nf = OUT / "404.html"
@@ -710,7 +746,7 @@ def redirect_stubs(base):
     # /faq/：2026-12-08 使用者決定拿掉常見問題頁（不要自問自答的形式），舊網址轉到關於頁
     for old, new in (("home-2", "/about/"), ("zh_tw/home-2", "/zh_tw/about/"), ("faq", "/about/"), ("zh_tw/faq", "/zh_tw/about/")):
         stub = ('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Redirecting…</title>'
-                f'<link rel="canonical" href="{base}{new}"><meta name="robots" content="noindex, follow">'
+                f'<link rel="canonical" href="{base}{new}">'
                 f'<meta http-equiv="refresh" content="0; url={new}">'
                 f'<script>location.replace("{new}"+location.hash)</script></head>'
                 f'<body><a href="{new}">{base}{new}</a></body></html>')
@@ -728,6 +764,8 @@ def page_lastmod(path):
         srcs.append(ROOT / "content" / "pages" / bare.split("/")[0])
     if bare.startswith("reports"):
         srcs.append(CONTENT / bare[len("reports"):].strip("/") if bare != "reports" else CONTENT)
+    if path in seo_titles():
+        srcs.append(SEO_FILE)
     srcs = [str(x) for x in srcs if x.exists()]
     if not srcs:
         return ""
@@ -744,6 +782,7 @@ def build_seo(template):
     base = site_url()
     test = "clouding-media" in base
     rename_pages()
+    fix_articles()
     build_meta(base)
     build_llms(base)
     urls = []
